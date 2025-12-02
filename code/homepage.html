@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PrintShop - Percetakan Online</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+            background-color: #ffffff;
+            color: #000000;
+            -webkit-text-size-adjust: 100%;
+        }
+        
+        .mobile-container {
+            width: 100%;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* Header dengan Search */
+        .app-header {
+            position: sticky;
+            top: 0;
+            background-color: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 12px 15px;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            color: #000;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .header-icon {
+            font-size: 20px;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .search-container {
+            position: relative;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 40px 12px 15px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            font-size: 14px;
+            background-color: #f9f9f9;
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            color: #666;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 0 15px;
+        }
+        
+        /* Hero Banner */
+        .hero-section {
+            margin: 15px 0 20px;
+            background-color: #f5f5f5;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .hero-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .hero-subtitle {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .hero-cta {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #f0f0f0;
+            border: 1px solid #333;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        /* Categories */
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 20px 0 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .see-all {
+            font-size: 14px;
+            color: #666;
+            font-weight: normal;
+        }
+        
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .category-item {
+            background-color: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px 5px;
+            text-align: center;
+            cursor: pointer;
+        }
+        
+        .category-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .category-name {
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        /* Popular Services */
+        .services-list {
+            margin-bottom: 25px;
+        }
+        
+        .service-card {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+        
+        .service-icon {
+            width: 50px;
+            height: 50px;
+            background-color: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .service-details {
+            flex: 1;
+        }
+        
+        .service-name {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .service-desc {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .service-price {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0 30px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .quick-action {
+            flex-shrink: 0;
+            width: 120px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .action-icon {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+        
+        .action-text {
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        /* Footer Navigation */
+        .bottom-nav {
+            position: sticky;
+            bottom: 0;
+            background-color: #fff;
+            border-top: 1px solid #e0e0e0;
+            padding: 10px 0;
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 8px;
+        }
+        
+        .nav-item.active {
+            background-color: #f5f5f5;
+        }
+        
+        .nav-icon {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+        
+        .nav-label {
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        /* Responsive */
+        @media (max-width: 360px) {
+            .app-header {
+                padding: 10px 12px;
+            }
+            
+            .logo {
+                font-size: 20px;
+            }
+            
+            .hero-section {
+                padding: 15px;
+            }
+            
+            .hero-title {
+                font-size: 18px;
+            }
+            
+            .categories-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+            
+            .service-card {
+                padding: 12px;
+            }
+            
+            .service-icon {
+                width: 45px;
+                height: 45px;
+                margin-right: 12px;
+            }
+            
+            .quick-action {
+                width: 110px;
+                padding: 12px;
+            }
+        }
+        
+        @media (max-height: 600px) {
+            .hero-section {
+                margin: 10px 0 15px;
+                padding: 15px;
+            }
+            
+            .section-title {
+                margin: 15px 0 12px;
+            }
+            
+            .categories-grid {
+                margin-bottom: 20px;
+            }
+            
+            .services-list {
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-top">
+                <div class="logo">PrintShop</div>
+                <div class="header-actions">
+                    <div class="header-icon">🔔</div>
+                    <div class="header-icon">🛒</div>
+                </div>
+            </div>
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Cari layanan percetakan...">
+                <div class="search-icon">🔍</div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Hero Banner -->
+            <section class="hero-section">
+                <h1 class="hero-title">Percetakan Online Terpercaya</h1>
+                <p class="hero-subtitle">Cetak dokumen, kartu nama, spanduk & lebih banyak lagi</p>
+                <div class="hero-cta">Cek Promo Hari Ini</div>
+            </section>
+            
+            <!-- Categories -->
+            <section>
+                <h2 class="section-title">
+                    Kategori Layanan
+                    <span class="see-all">Lihat semua</span>
+                </h2>
+                <div class="categories-grid">
+                    <div class="category-item" data-category="document">
+                        <div class="category-icon">📄</div>
+                        <div class="category-name">Dokumen</div>
+                    </div>
+                    <div class="category-item" data-category="business-card">
+                        <div class="category-icon">👔</div>
+                        <div class="category-name">Kartu Nama</div>
+                    </div>
+                    <div class="category-item" data-category="banner">
+                        <div class="category-icon">🚩</div>
+                        <div class="category-name">Spanduk</div>
+                    </div>
+                    <div class="category-item" data-category="sticker">
+                        <div class="category-icon">🏷️</div>
+                        <div class="category-name">Stiker</div>
+                    </div>
+                    <div class="category-item" data-category="brochure">
+                        <div class="category-icon">📰</div>
+                        <div class="category-name">Brosur</div>
+                    </div>
+                    <div class="category-item" data-category="packaging">
+                        <div class="category-icon">📦</div>
+                        <div class="category-name">Kemasan</div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Popular Services -->
+            <section>
+                <h2 class="section-title">Layanan Populer</h2>
+                <div class="services-list">
+                    <!-- Service 1 -->
+                    <div class="service-card" data-service="print-document">
+                        <div class="service-icon">🖨️</div>
+                        <div class="service-details">
+                            <h3 class="service-name">Print Dokumen</h3>
+                            <p class="service-desc">Print hitam putih & warna, berbagai ukuran kertas</p>
+                            <div class="service-price">Rp 500/lbr</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Service 2 -->
+                    <div class="service-card" data-service="business-card">
+                        <div class="service-icon">💼</div>
+                        <div class="service-details">
+                            <h3 class="service-name">Kartu Nama Premium</h3>
+                            <p class="service-desc">Kertas art paper 260gsm, laminasi doff/glossy</p>
+                            <div class="service-price">Rp 25.000/100pcs</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Service 3 -->
+                    <div class="service-card" data-service="banner">
+                        <div class="service-icon">🎨</div>
+                        <div class="service-details">
+                            <h3 class="service-name">Spanduk Vinyl</h3>
+                            <p class="service-desc">Full color, tahan cuaca, mata ayat</p>
+                            <div class="service-price">Rp 30.000/m²</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Service 4 -->
+                    <div class="service-card" data-service="id-card">
+                        <div class="service-icon">🪪</div>
+                        <div class="service-details">
+                            <h3 class="service-name">ID Card & Kartu Anggota</h3>
+                            <p class="service-desc">PVC 0.76mm, cetak dua sisi, laminasi</p>
+                            <div class="service-price">Rp 15.000/pcs</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- More Services -->
+            <section>
+                <h2 class="section-title">Layanan Lainnya</h2>
+                <div class="services-list">
+                    <!-- Service 5 -->
+                    <div class="service-card" data-service="sticker">
+                        <div class="service-icon">🏷️</div>
+                        <div class="service-details">
+                            <h3 class="service-name">Stiker Custom</h3>
+                            <p class="service-desc">Vinyl, hologram, glow in the dark</p>
+                            <div class="service-price">Rp 20.000/10pcs</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Service 6 -->
+                    <div class="service-card" data-service="brochure">
+                        <div class="service-icon">📰</div>
+                        <div class="service-details">
+                            <h3 class="service-name">Brosur & Flyer</h3>
+                            <p class="service-desc">A5, A4, full color, lipat, berbagai kertas</p>
+                            <div class="service-price">Rp 1.500/lbr</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Service 7 -->
+                    <div class="service-card" data-service="calendar">
+                        <div class="service-icon">📅</div>
+                        <div class="service-details">
+                            <h3 class="service-name">Kalender Dinding & Meja</h3>
+                            <p class="service-desc">Custom foto, berbagai ukuran</p>
+                            <div class="service-price">Rp 50.000/pcs</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Service 8 -->
+                    <div class="service-card" data-service="notebook">
+                        <div class="service-icon">📒</div>
+                        <div class="service-details">
+                            <h3 class="service-name">Notebook & Buku Custom</h3>
+                            <p class="service-desc">Hard/soft cover, jilid spiral</p>
+                            <div class="service-price">Rp 30.000/pcs</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Quick Actions -->
+            <section>
+                <h2 class="section-title">Aksi Cepat</h2>
+                <div class="quick-actions">
+                    <div class="quick-action" data-action="upload">
+                        <div class="action-icon">📤</div>
+                        <div class="action-text">Upload File</div>
+                    </div>
+                    <div class="quick-action" data-action="design">
+                        <div class="action-icon">🎨</div>
+                        <div class="action-text">Desain Online</div>
+                    </div>
+                    <div class="quick-action" data-action="track">
+                        <div class="action-icon">🚚</div>
+                        <div class="action-text">Lacak Pesanan</div>
+                    </div>
+                    <div class="quick-action" data-action="help">
+                        <div class="action-icon">❓</div>
+                        <div class="action-text">Bantuan</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <div class="nav-item active">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-label">Beranda</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">📋</div>
+                <div class="nav-label">Pesanan</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">📱</div>
+                <div class="nav-label">Upload</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">👤</div>
+                <div class="nav-label">Profil</div>
+            </div>
+        </nav>
+    </div>
+    
+    <script>
+        // Handle category clicks
+        const categoryItems = document.querySelectorAll('.category-item');
+        categoryItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const category = this.dataset.category;
+                alert(`Membuka kategori: ${this.querySelector('.category-name').textContent}`);
+                // In real app: window.location.href = `/category/${category}`;
+            });
+        });
+        
+        // Handle service clicks
+        const serviceCards = document.querySelectorAll('.service-card');
+        serviceCards.forEach(card => {
+            card.addEventListener('click', function() {
+                const service = this.dataset.service;
+                const serviceName = this.querySelector('.service-name').textContent;
+                alert(`Membuka detail layanan: ${serviceName}`);
+                // In real app: window.location.href = `/service/${service}`;
+            });
+        });
+        
+        // Handle quick action clicks
+        const quickActions = document.querySelectorAll('.quick-action');
+        quickActions.forEach(action => {
+            action.addEventListener('click', function() {
+                const actionType = this.dataset.action;
+                const actionText = this.querySelector('.action-text').textContent;
+                alert(`Membuka: ${actionText}`);
+                // In real app: handle different actions
+            });
+        });
+        
+        // Handle bottom navigation
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                // Remove active class from all items
+                navItems.forEach(nav => nav.classList.remove('active'));
+                // Add active class to clicked item
+                this.classList.add('active');
+                
+                const label = this.querySelector('.nav-label').textContent;
+                if (label !== 'Beranda') {
+                    alert(`Navigasi ke: ${label}`);
+                    // In real app: navigate to respective page
+                }
+            });
+        });
+        
+        // Handle search
+        const searchInput = document.querySelector('.search-input');
+        const searchIcon = document.querySelector('.search-icon');
+        
+        searchIcon.addEventListener('click', function() {
+            if (searchInput.value.trim()) {
+                alert(`Mencari: ${searchInput.value}`);
+                // In real app: perform search
+            } else {
+                searchInput.focus();
+            }
+        });
+        
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && this.value.trim()) {
+                alert(`Mencari: ${this.value}`);
+                // In real app: perform search
+            }
+        });
+        
+        // Handle cart icon
+        const cartIcon = document.querySelector('.header-icon:nth-child(2)');
+        cartIcon.addEventListener('click', function() {
+            alert('Membuka keranjang belanja');
+            // In real app: window.location.href = '/cart';
+        });
+        
+        // Handle notification icon
+        const notifyIcon = document.querySelector('.header-icon:nth-child(1)');
+        notifyIcon.addEventListener('click', function() {
+            alert('Membuka notifikasi');
+            // In real app: window.location.href = '/notifications';
+        });
+        
+        // Adjust layout for mobile
+        function adjustLayout() {
+            const vh = window.innerHeight;
+            document.querySelector('.mobile-container').style.minHeight = vh + 'px';
+            
+            // Adjust main content height
+            const header = document.querySelector('.app-header');
+            const nav = document.querySelector('.bottom-nav');
+            const main = document.querySelector('.main-content');
+            
+            const headerHeight = header.offsetHeight;
+            const navHeight = nav.offsetHeight;
+            
+            main.style.maxHeight = (vh - headerHeight - navHeight) + 'px';
+        }
+        
+        window.addEventListener('resize', adjustLayout);
+        window.addEventListener('orientationchange', adjustLayout);
+        adjustLayout();
+    </script>
+</body>
+</html>

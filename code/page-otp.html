@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Verifikasi OTP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background-color: #ffffff;
+            color: #000000;
+            -webkit-text-size-adjust: 100%;
+        }
+        
+        .mobile-container {
+            width: 100%;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            display: flex;
+            flex-direction: column;
+            padding: 4%;
+            overflow: hidden;
+            justify-content: space-between;
+        }
+        
+        /* Header */
+        .header-section {
+            text-align: center;
+            padding: 5% 0;
+        }
+        
+        .otp-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 20px;
+            border: 2px solid #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+            background-color: #f9f9f9;
+        }
+        
+        .header-section h1 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .header-section p {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.4;
+            padding: 0 5%;
+        }
+        
+        /* Contact Info */
+        .contact-info {
+            background-color: #f5f5f5;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 10px 0 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .contact-info strong {
+            color: #333;
+            font-weight: 600;
+        }
+        
+        /* OTP Container */
+        .otp-section {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        /* OTP Input Fields - Responsive */
+        .otp-input-container {
+            display: flex;
+            justify-content: center;
+            gap: 3%;
+            margin: 20px 0;
+        }
+        
+        .otp-digit {
+            width: 14%;
+            max-width: 50px;
+            height: 60px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            background-color: #fff;
+            color: #000;
+        }
+        
+        .otp-digit:focus {
+            outline: none;
+            border-color: #888;
+        }
+        
+        .otp-digit.filled {
+            border-color: #333;
+        }
+        
+        /* Instruction */
+        .instruction {
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.4;
+            padding: 0 5%;
+        }
+        
+        /* Button */
+        .button-section {
+            margin-top: 10px;
+        }
+        
+        .verify-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: #f0f0f0;
+            border: 1px solid #333;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #000;
+            cursor: pointer;
+        }
+        
+        .verify-btn:active {
+            background-color: #e0e0e0;
+        }
+        
+        .verify-btn:disabled {
+            background-color: #f0f0f0;
+            color: #999;
+            border-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        /* Resend Section */
+        .resend-section {
+            text-align: center;
+            padding: 15px 0;
+            font-size: 13px;
+            border-top: 1px solid #e0e0e0;
+            margin-top: 15px;
+        }
+        
+        .resend-text {
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .resend-btn {
+            background: none;
+            border: none;
+            color: #333;
+            font-weight: 600;
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 14px;
+            padding: 5px;
+        }
+        
+        .resend-btn:disabled {
+            color: #999;
+            cursor: not-allowed;
+            text-decoration: none;
+        }
+        
+        .timer {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        /* Media queries untuk ukuran berbeda */
+        @media (max-height: 600px) {
+            .mobile-container {
+                padding: 3%;
+            }
+            
+            .header-section {
+                padding: 3% 0;
+            }
+            
+            .otp-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+                margin-bottom: 15px;
+            }
+            
+            .header-section h1 {
+                font-size: 20px;
+            }
+            
+            .header-section p {
+                font-size: 13px;
+            }
+            
+            .contact-info {
+                padding: 10px;
+                font-size: 13px;
+                margin: 5px 0 15px;
+            }
+            
+            .otp-digit {
+                height: 55px;
+                font-size: 22px;
+            }
+            
+            .instruction {
+                font-size: 12px;
+                margin-bottom: 15px;
+            }
+            
+            .verify-btn {
+                padding: 13px;
+                font-size: 15px;
+            }
+            
+            .resend-section {
+                padding: 12px 0;
+                font-size: 12px;
+            }
+        }
+        
+        @media (max-height: 500px) {
+            .mobile-container {
+                padding: 2%;
+            }
+            
+            .otp-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+                margin-bottom: 10px;
+            }
+            
+            .header-section h1 {
+                font-size: 18px;
+            }
+            
+            .header-section p {
+                font-size: 12px;
+            }
+            
+            .contact-info {
+                padding: 8px;
+                font-size: 12px;
+                margin: 5px 0 10px;
+            }
+            
+            .otp-digit {
+                height: 50px;
+                font-size: 20px;
+                width: 13%;
+            }
+            
+            .instruction {
+                font-size: 11px;
+                margin-bottom: 10px;
+            }
+            
+            .verify-btn {
+                padding: 12px;
+                font-size: 14px;
+            }
+            
+            .resend-section {
+                padding: 10px 0;
+                font-size: 11px;
+            }
+        }
+        
+        /* Untuk layar sangat kecil */
+        @media (max-height: 450px) {
+            .header-section p {
+                display: none;
+            }
+            
+            .contact-info {
+                display: none;
+            }
+            
+            .otp-digit {
+                height: 45px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- Header Section -->
+        <div class="header-section">
+            <div class="otp-icon">✓</div>
+            <h1>Verifikasi OTP</h1>
+            <p>Kami telah mengirimkan kode verifikasi 6 digit</p>
+        </div>
+        
+        <!-- Contact Info -->
+        <div class="contact-info">
+            Dikirim ke: <strong id="contact-target">user@email.com</strong>
+        </div>
+        
+        <!-- OTP Section -->
+        <div class="otp-section">
+            <form id="otp-form">
+                <!-- OTP Inputs -->
+                <div class="otp-input-container" id="otp-inputs">
+                    <!-- 6 input fields di-generate JavaScript -->
+                </div>
+                
+                <p class="instruction">
+                    Masukkan 6 digit kode<br>
+                    Kode kadaluarsa: <span class="timer" id="timer">03:00</span>
+                </p>
+                
+                <div class="button-section">
+                    <button type="submit" class="verify-btn" id="verify-btn" disabled>Verifikasi</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Resend Section -->
+        <div class="resend-section">
+            <p class="resend-text">Tidak menerima kode?</p>
+            <button class="resend-btn" id="resend-btn" disabled>Kirim ulang (60)</button>
+        </div>
+    </div>
+    
+    <script>
+        // Generate 6 OTP input fields
+        const otpInputsContainer = document.getElementById('otp-inputs');
+        const otpDigits = [];
+        
+        for (let i = 0; i < 6; i++) {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.inputMode = 'numeric';
+            input.maxLength = 1;
+            input.className = 'otp-digit';
+            input.dataset.index = i;
+            
+            otpDigits.push(input);
+            otpInputsContainer.appendChild(input);
+        }
+        
+        // Handle OTP input
+        otpDigits.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                const value = e.target.value;
+                
+                // Only allow numbers
+                if (!/^\d*$/.test(value)) {
+                    e.target.value = '';
+                    return;
+                }
+                
+                // Auto move to next
+                if (value.length === 1 && index < 5) {
+                    otpDigits[index + 1].focus();
+                }
+                
+                // Update style
+                if (value.length === 1) {
+                    input.classList.add('filled');
+                } else {
+                    input.classList.remove('filled');
+                }
+                
+                checkOTPComplete();
+            });
+            
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace') {
+                    if (input.value.length === 0 && index > 0) {
+                        otpDigits[index - 1].focus();
+                        otpDigits[index - 1].value = '';
+                        otpDigits[index - 1].classList.remove('filled');
+                    } else if (input.value.length === 1) {
+                        input.classList.remove('filled');
+                    }
+                    
+                    setTimeout(checkOTPComplete, 0);
+                }
+            });
+            
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pastedData = e.clipboardData.getData('text').slice(0, 6);
+                
+                if (/^\d{6}$/.test(pastedData)) {
+                    pastedData.split('').forEach((digit, idx) => {
+                        if (idx < 6) {
+                            otpDigits[idx].value = digit;
+                            otpDigits[idx].classList.add('filled');
+                        }
+                    });
+                    
+                    otpDigits[5].focus();
+                    checkOTPComplete();
+                }
+            });
+        });
+        
+        // Check OTP completion
+        function checkOTPComplete() {
+            const isComplete = otpDigits.every(input => input.value.length === 1);
+            document.getElementById('verify-btn').disabled = !isComplete;
+        }
+        
+        // Timer
+        let timerSeconds = 180;
+        let resendSeconds = 60;
+        const timerElement = document.getElementById('timer');
+        const resendBtn = document.getElementById('resend-btn');
+        
+        function updateTimer() {
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timerSeconds > 0) {
+                timerSeconds--;
+            } else {
+                timerElement.textContent = "00:00";
+                timerElement.style.color = "#cc0000";
+            }
+        }
+        
+        function updateResendTimer() {
+            if (resendSeconds > 0) {
+                resendBtn.textContent = `Kirim ulang (${resendSeconds})`;
+                resendBtn.disabled = true;
+                resendSeconds--;
+            } else {
+                resendBtn.textContent = "Kirim ulang kode";
+                resendBtn.disabled = false;
+            }
+        }
+        
+        // Start timers
+        updateTimer();
+        setInterval(updateTimer, 1000);
+        
+        updateResendTimer();
+        setInterval(updateResendTimer, 1000);
+        
+        // Resend OTP
+        resendBtn.addEventListener('click', function() {
+            if (!resendBtn.disabled) {
+                // Reset fields
+                otpDigits.forEach(input => {
+                    input.value = '';
+                    input.classList.remove('filled');
+                });
+                
+                otpDigits[0].focus();
+                document.getElementById('verify-btn').disabled = true;
+                
+                // Reset timers
+                timerSeconds = 180;
+                resendSeconds = 60;
+                timerElement.style.color = "#333";
+                
+                // Simulate resend
+                alert("Kode OTP baru telah dikirim!");
+                
+                // Toggle contact info
+                const contactTarget = document.getElementById('contact-target');
+                const currentText = contactTarget.textContent;
+                contactTarget.textContent = currentText.includes('@') ? 
+                    '0812-3456-7890' : 'user@email.com';
+            }
+        });
+        
+        // Form submission
+        document.getElementById('otp-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const otpValue = otpDigits.map(input => input.value).join('');
+            
+            if (otpValue.length !== 6 || !/^\d{6}$/.test(otpValue)) {
+                alert("Harap masukkan 6 digit kode OTP yang valid");
+                return;
+            }
+            
+            const verifyBtn = document.getElementById('verify-btn');
+            verifyBtn.textContent = "Memverifikasi...";
+            verifyBtn.disabled = true;
+            
+            setTimeout(() => {
+                alert("Verifikasi berhasil!");
+                verifyBtn.textContent = "Verifikasi";
+                verifyBtn.disabled = false;
+            }, 1500);
+        });
+        
+        // Adjust layout
+        function adjustLayout() {
+            const container = document.querySelector('.mobile-container');
+            const vh = window.innerHeight;
+            const vw = window.innerWidth;
+            
+            // Use percentage padding for better fit
+            const padding = Math.min(4, vh * 0.04);
+            container.style.padding = `${padding}%`;
+            
+            // Adjust OTP digit size based on screen width
+            const otpWidth = Math.min(14, vw * 0.14);
+            otpDigits.forEach(input => {
+                input.style.width = `${otpWidth}%`;
+            });
+        }
+        
+        window.addEventListener('resize', adjustLayout);
+        window.addEventListener('orientationchange', adjustLayout);
+        adjustLayout();
+        
+        // Auto focus
+        setTimeout(() => {
+            otpDigits[0].focus();
+        }, 300);
+    </script>
+</body>
+</html>

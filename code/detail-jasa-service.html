@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cetak Foto - PrintShop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+            background-color: #ffffff;
+            color: #000000;
+            -webkit-text-size-adjust: 100%;
+        }
+        
+        .mobile-container {
+            width: 100%;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* Header dengan Back Button */
+        .detail-header {
+            position: sticky;
+            top: 0;
+            background-color: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+        
+        .back-button {
+            font-size: 20px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            flex: 1;
+        }
+        
+        .cart-button {
+            font-size: 20px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 1px solid #e0e0e0;
+            position: relative;
+        }
+        
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #333;
+            color: white;
+            font-size: 12px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Main Content */
+        .detail-content {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 0 15px 20px;
+        }
+        
+        /* Product Preview */
+        .product-preview {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #e0e0e0;
+            margin-bottom: 20px;
+        }
+        
+        .preview-image {
+            width: 200px;
+            height: 200px;
+            background-color: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+        
+        .product-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .product-price {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .product-desc {
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        /* Option Sections */
+        .option-section {
+            margin-bottom: 25px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            background-color: #f9f9f9;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* Ukuran Foto */
+        .size-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        
+        .size-option {
+            padding: 12px 5px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            background-color: white;
+            transition: all 0.2s;
+        }
+        
+        .size-option.selected {
+            border-color: #333;
+            background-color: #f0f0f0;
+            font-weight: 600;
+        }
+        
+        .size-name {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .size-dimension {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .size-price {
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        
+        /* Orientasi */
+        .orientation-options {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .orientation-option {
+            flex: 1;
+            padding: 15px 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            background-color: white;
+        }
+        
+        .orientation-option.selected {
+            border-color: #333;
+            background-color: #f0f0f0;
+            font-weight: 600;
+        }
+        
+        .orientation-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .orientation-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        /* Style Foto */
+        .style-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .style-option {
+            padding: 15px 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            background-color: white;
+        }
+        
+        .style-option.selected {
+            border-color: #333;
+            background-color: #f0f0f0;
+            font-weight: 600;
+        }
+        
+        .style-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .style-name {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .style-desc {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* Quantity */
+        .quantity-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background-color: white;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 8px 15px;
+        }
+        
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #ccc;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .quantity-value {
+            font-size: 16px;
+            font-weight: 600;
+            min-width: 30px;
+            text-align: center;
+        }
+        
+        .quantity-price {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        /* Action Buttons */
+        .action-buttons {
+            position: sticky;
+            bottom: 0;
+            background-color: #fff;
+            border-top: 1px solid #e0e0e0;
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+        
+        .cart-btn {
+            background-color: #f0f0f0;
+            border: 1px solid #333;
+            color: #000;
+        }
+        
+        .order-btn {
+            background-color: #000;
+            border: 1px solid #000;
+            color: #fff;
+        }
+        
+        /* Responsive */
+        @media (max-width: 360px) {
+            .detail-header {
+                padding: 12px;
+            }
+            
+            .product-title {
+                font-size: 20px;
+            }
+            
+            .preview-image {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .option-section {
+                padding: 12px;
+            }
+            
+            .size-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .action-buttons {
+                padding: 12px;
+            }
+            
+            .action-btn {
+                padding: 12px;
+                font-size: 15px;
+            }
+        }
+        
+        @media (max-height: 600px) {
+            .product-preview {
+                padding: 15px 0;
+                margin-bottom: 15px;
+            }
+            
+            .preview-image {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .option-section {
+                margin-bottom: 20px;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- Header -->
+        <header class="detail-header">
+            <div class="back-button" id="back-btn">←</div>
+            <div class="header-title">Cetak Foto</div>
+            <div class="cart-button" id="cart-btn">
+                🛒
+                <div class="cart-count">2</div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="detail-content">
+            <!-- Product Preview -->
+            <section class="product-preview">
+                <div class="preview-image" id="preview-image">🖼️</div>
+                <h1 class="product-title">Cetak Foto Berkualitas</h1>
+                <div class="product-price" id="base-price">Rp 5.000</div>
+                <p class="product-desc">Cetak foto dengan kualitas tinggi, berbagai ukuran dan style</p>
+            </section>
+            
+            <!-- Ukuran Foto -->
+            <section class="option-section">
+                <h2 class="section-title">
+                    Pilih Ukuran Foto
+                    <span id="selected-size">3R (8.9x12.7cm)</span>
+                </h2>
+                <div class="size-options" id="size-options">
+                    <div class="size-option selected" data-size="3R" data-price="5000">
+                        <div class="size-name">3R</div>
+                        <div class="size-dimension">8.9x12.7cm</div>
+                        <div class="size-price">Rp 5.000</div>
+                    </div>
+                    <div class="size-option" data-size="4R" data-price="6000">
+                        <div class="size-name">4R</div>
+                        <div class="size-dimension">10.2x15.2cm</div>
+                        <div class="size-price">Rp 6.000</div>
+                    </div>
+                    <div class="size-option" data-size="5R" data-price="8000">
+                        <div class="size-name">5R</div>
+                        <div class="size-dimension">12.7x17.8cm</div>
+                        <div class="size-price">Rp 8.000</div>
+                    </div>
+                    <div class="size-option" data-size="6R" data-price="10000">
+                        <div class="size-name">6R</div>
+                        <div class="size-dimension">15.2x20.3cm</div>
+                        <div class="size-price">Rp 10.000</div>
+                    </div>
+                    <div class="size-option" data-size="8R" data-price="15000">
+                        <div class="size-name">8R</div>
+                        <div class="size-dimension">20.3x25.4cm</div>
+                        <div class="size-price">Rp 15.000</div>
+                    </div>
+                    <div class="size-option" data-size="10R" data-price="20000">
+                        <div class="size-name">10R</div>
+                        <div class="size-dimension">25.4x30.5cm</div>
+                        <div class="size-price">Rp 20.000</div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Orientasi Foto -->
+            <section class="option-section">
+                <h2 class="section-title">Pilih Orientasi</h2>
+                <div class="orientation-options" id="orientation-options">
+                    <div class="orientation-option selected" data-orientation="portrait">
+                        <div class="orientation-icon">📱</div>
+                        <div class="orientation-name">Portrait</div>
+                    </div>
+                    <div class="orientation-option" data-orientation="landscape">
+                        <div class="orientation-icon">🖥️</div>
+                        <div class="orientation-name">Landscape</div>
+                    </div>
+                    <div class="orientation-option" data-orientation="square">
+                        <div class="orientation-icon">⬜</div>
+                        <div class="orientation-name">Persegi</div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Style Foto -->
+            <section class="option-section">
+                <h2 class="section-title">Pilih Style Foto</h2>
+                <div class="style-options" id="style-options">
+                    <div class="style-option selected" data-style="modern">
+                        <div class="style-icon">✨</div>
+                        <div class="style-name">Modern</div>
+                        <div class="style-desc">Finish glossy, warna tajam</div>
+                    </div>
+                    <div class="style-option" data-style="classic">
+                        <div class="style-icon">🎞️</div>
+                        <div class="style-name">Classic</div>
+                        <div class="style-desc">Finish matte, vintage look</div>
+                    </div>
+                    <div class="style-option" data-style="premium">
+                        <div class="style-icon">⭐</div>
+                        <div class="style-name">Premium</div>
+                        <div class="style-desc">Kertas tebal, laminasi doff</div>
+                    </div>
+                    <div class="style-option" data-style="natural">
+                        <div class="style-icon">🌿</div>
+                        <div class="style-name">Natural</div>
+                        <div class="style-desc">Warna natural, tanpa efek</div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Quantity -->
+            <section class="option-section">
+                <h2 class="section-title">Jumlah Pesanan</h2>
+                <div class="quantity-section">
+                    <div class="quantity-control">
+                        <div class="quantity-btn" id="decrease-btn">-</div>
+                        <div class="quantity-value" id="quantity-value">1</div>
+                        <div class="quantity-btn" id="increase-btn">+</div>
+                    </div>
+                    <div class="quantity-price" id="total-price">Rp 5.000</div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Action Buttons -->
+        <footer class="action-buttons">
+            <div class="action-btn cart-btn" id="add-to-cart">+ Keranjang</div>
+            <div class="action-btn order-btn" id="order-now">Pesan Sekarang</div>
+        </footer>
+    </div>
+    
+    <script>
+        // Current selections
+        let currentSelections = {
+            size: '3R',
+            orientation: 'portrait',
+            style: 'modern',
+            quantity: 1,
+            basePrice: 5000
+        };
+        
+        // Update preview based on selections
+        function updatePreview() {
+            const preview = document.getElementById('preview-image');
+            const sizeText = document.getElementById('selected-size');
+            
+            // Update size text
+            const selectedSize = document.querySelector('.size-option.selected');
+            const sizeName = selectedSize.querySelector('.size-name').textContent;
+            const sizeDimension = selectedSize.querySelector('.size-dimension').textContent;
+            sizeText.textContent = `${sizeName} (${sizeDimension})`;
+            
+            // Update base price
+            const price = parseInt(selectedSize.dataset.price);
+            currentSelections.basePrice = price;
+            document.getElementById('base-price').textContent = `Rp ${price.toLocaleString()}`;
+            
+            // Update preview icon based on orientation
+            const orientation = currentSelections.orientation;
+            if (orientation === 'portrait') {
+                preview.textContent = '📱';
+            } else if (orientation === 'landscape') {
+                preview.textContent = '🖥️';
+            } else {
+                preview.textContent = '⬜';
+            }
+            
+            // Update total price
+            updateTotalPrice();
+        }
+        
+        // Update total price
+        function updateTotalPrice() {
+            const total = currentSelections.basePrice * currentSelections.quantity;
+            document.getElementById('total-price').textContent = `Rp ${total.toLocaleString()}`;
+        }
+        
+        // Size selection
+        const sizeOptions = document.querySelectorAll('.size-option');
+        sizeOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove selected class from all
+                sizeOptions.forEach(opt => opt.classList.remove('selected'));
+                // Add selected class to clicked
+                this.classList.add('selected');
+                
+                // Update current selection
+                currentSelections.size = this.dataset.size;
+                
+                // Update preview
+                updatePreview();
+            });
+        });
+        
+        // Orientation selection
+        const orientationOptions = document.querySelectorAll('.orientation-option');
+        orientationOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove selected class from all
+                orientationOptions.forEach(opt => opt.classList.remove('selected'));
+                // Add selected class to clicked
+                this.classList.add('selected');
+                
+                // Update current selection
+                currentSelections.orientation = this.dataset.orientation;
+                
+                // Update preview
+                updatePreview();
+            });
+        });
+        
+        // Style selection
+        const styleOptions = document.querySelectorAll('.style-option');
+        styleOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove selected class from all
+                styleOptions.forEach(opt => opt.classList.remove('selected'));
+                // Add selected class to clicked
+                this.classList.add('selected');
+                
+                // Update current selection
+                currentSelections.style = this.dataset.style;
+                
+                // Update preview
+                updatePreview();
+            });
+        });
+        
+        // Quantity control
+        const quantityValue = document.getElementById('quantity-value');
+        const decreaseBtn = document.getElementById('decrease-btn');
+        const increaseBtn = document.getElementById('increase-btn');
+        
+        decreaseBtn.addEventListener('click', function() {
+            if (currentSelections.quantity > 1) {
+                currentSelections.quantity--;
+                quantityValue.textContent = currentSelections.quantity;
+                updateTotalPrice();
+            }
+        });
+        
+        increaseBtn.addEventListener('click', function() {
+            currentSelections.quantity++;
+            quantityValue.textContent = currentSelections.quantity;
+            updateTotalPrice();
+        });
+        
+        // Add to cart
+        document.getElementById('add-to-cart').addEventListener('click', function() {
+            const cartCount = document.querySelector('.cart-count');
+            const currentCount = parseInt(cartCount.textContent);
+            
+            // Show confirmation
+            const totalPrice = currentSelections.basePrice * currentSelections.quantity;
+            const confirmMsg = `Tambahkan ke keranjang?\n\nDetail:\n- Ukuran: ${currentSelections.size}\n- Orientasi: ${currentSelections.orientation}\n- Style: ${currentSelections.style}\n- Jumlah: ${currentSelections.quantity}\n- Total: Rp ${totalPrice.toLocaleString()}`;
+            
+            if (confirm(confirmMsg)) {
+                // Update cart count
+                cartCount.textContent = currentCount + currentSelections.quantity;
+                
+                // Show success message
+                alert('Produk berhasil ditambahkan ke keranjang!');
+                
+                // Reset quantity to 1
+                currentSelections.quantity = 1;
+                quantityValue.textContent = '1';
+                updateTotalPrice();
+            }
+        });
+        
+        // Order now
+        document.getElementById('order-now').addEventListener('click', function() {
+            const totalPrice = currentSelections.basePrice * currentSelections.quantity;
+            const orderMsg = `Pesan sekarang?\n\nDetail Pesanan:\n- Layanan: Cetak Foto\n- Ukuran: ${currentSelections.size}\n- Orientasi: ${currentSelections.orientation}\n- Style: ${currentSelections.style}\n- Jumlah: ${currentSelections.quantity}\n\nTotal: Rp ${totalPrice.toLocaleString()}`;
+            
+            if (confirm(orderMsg)) {
+                alert('Pesanan berhasil dibuat! Anda akan diarahkan ke halaman pembayaran.');
+                // In real app: redirect to checkout page
+                // window.location.href = '/checkout';
+            }
+        });
+        
+        // Back button
+        document.getElementById('back-btn').addEventListener('click', function() {
+            if (confirm('Kembali ke halaman sebelumnya?')) {
+                // In real app: go back
+                // window.history.back();
+                alert('Kembali ke beranda');
+            }
+        });
+        
+        // Cart button
+        document.getElementById('cart-btn').addEventListener('click', function() {
+            alert('Membuka keranjang belanja');
+            // In real app: redirect to cart page
+            // window.location.href = '/cart';
+        });
+        
+        // Adjust layout
+        function adjustLayout() {
+            const container = document.querySelector('.mobile-container');
+            container.style.minHeight = window.innerHeight + 'px';
+        }
+        
+        window.addEventListener('resize', adjustLayout);
+        window.addEventListener('orientationchange', adjustLayout);
+        adjustLayout();
+        
+        // Initialize
+        updatePreview();
+    </script>
+</body>
+</html>

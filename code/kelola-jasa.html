@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Admin - Kelola Jasa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+            background-color: #f5f5f5;
+            color: #000000;
+            -webkit-text-size-adjust: 100%;
+        }
+        
+        .mobile-container {
+            width: 100%;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* Admin Header */
+        .admin-header {
+            position: sticky;
+            top: 0;
+            background-color: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 15px;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .admin-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .admin-avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #333;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .admin-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        /* Admin Tabs */
+        .admin-tabs {
+            display: flex;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 5px;
+            gap: 10px;
+        }
+        
+        .admin-tab {
+            padding: 8px 15px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            border-radius: 20px;
+            background-color: #f0f0f0;
+            border: 1px solid #ddd;
+        }
+        
+        .admin-tab.active {
+            background-color: #000;
+            color: white;
+            border-color: #000;
+        }
+        
+        /* Main Content */
+        .admin-content {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 15px;
+        }
+        
+        /* Add Service Button */
+        .add-service-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 15px;
+            background-color: #000;
+            color: white;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            border: none;
+        }
+        
+        .add-icon {
+            font-size: 20px;
+        }
+        
+        /* Services Grid */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 360px) {
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Service Card */
+        .service-card {
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+        
+        .service-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .service-image {
+            height: 120px;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .service-info {
+            padding: 15px;
+        }
+        
+        .service-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        
+        .service-category {
+            display: inline-block;
+            padding: 3px 8px;
+            background-color: #f0f0f0;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-bottom: 8px;
+        }
+        
+        .service-desc {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .service-price {
+            font-size: 16px;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 15px;
+        }
+        
+        /* Service Actions */
+        .service-actions {
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid #f0f0f0;
+            padding: 12px 15px;
+            background-color: #f9f9f9;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            background-color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .action-btn.delete {
+            color: #d32f2f;
+            border-color: #ffcdd2;
+            background-color: #ffebee;
+        }
+        
+        .action-btn.edit {
+            color: #1976d2;
+            border-color: #bbdefb;
+            background-color: #e3f2fd;
+        }
+        
+        .action-icon {
+            font-size: 14px;
+        }
+        
+        /* Add Service Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .close-modal {
+            font-size: 24px;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background-color: #f5f5f5;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: #fff;
+            color: #000;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #888;
+        }
+        
+        .form-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            resize: vertical;
+            background-color: #fff;
+            color: #000;
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: #888;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: #fff;
+            color: #000;
+            appearance: none;
+        }
+        
+        /* Price Input */
+        .price-input {
+            position: relative;
+        }
+        
+        .price-prefix {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .price-input .form-input {
+            padding-left: 30px;
+        }
+        
+        /* Options Grid */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .option-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            cursor: pointer;
+            background-color: #f9f9f9;
+        }
+        
+        .option-checkbox.selected {
+            background-color: #f0f0f0;
+            border-color: #888;
+        }
+        
+        /* Image Upload */
+        .image-upload {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 30px 20px;
+            text-align: center;
+            background-color: #f9f9f9;
+            cursor: pointer;
+        }
+        
+        .upload-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .upload-text {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .upload-subtext {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* Modal Actions */
+        .modal-actions {
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            border: 1px solid;
+        }
+        
+        .modal-cancel {
+            background-color: #f9f9f9;
+            border-color: #ccc;
+            color: #333;
+        }
+        
+        .modal-submit {
+            background-color: #000;
+            border-color: #000;
+            color: #fff;
+        }
+        
+        /* Categories Section */
+        .categories-section {
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .categories-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .category-tag {
+            padding: 6px 12px;
+            background-color: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 15px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .category-tag .delete {
+            color: #999;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        /* Responsive */
+        @media (max-height: 600px) {
+            .modal-content {
+                max-height: 80vh;
+            }
+            
+            .modal-body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- Admin Header -->
+        <header class="admin-header">
+            <div class="header-top">
+                <h1 class="admin-title">Kelola Jasa</h1>
+                <div class="admin-info">
+                    <div class="admin-avatar">A</div>
+                    <div class="admin-name">Admin</div>
+                </div>
+            </div>
+            
+            <!-- Admin Tabs -->
+            <div class="admin-tabs">
+                <div class="admin-tab active">Jasa</div>
+                <div class="admin-tab">Pesanan</div>
+                <div class="admin-tab">Pelanggan</div>
+                <div class="admin-tab">Laporan</div>
+                <div class="admin-tab">Pengaturan</div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="admin-content">
+            <!-- Add Service Button -->
+            <button class="add-service-btn" id="add-service-btn">
+                <span class="add-icon">+</span>
+                Tambah Jasa Baru
+            </button>
+            
+            <!-- Services Grid -->
+            <div class="services-grid" id="services-grid">
+                <!-- Service 1 -->
+                <div class="service-card">
+                    <div class="service-image">🖨️</div>
+                    <div class="service-info">
+                        <div class="service-name">
+                            <span>Cetak Foto</span>
+                        </div>
+                        <div class="service-category">FOTO & GAMBAR</div>
+                        <p class="service-desc">Cetak foto berkualitas tinggi berbagai ukuran dan style</p>
+                        <div class="service-price">Rp 5.000 - 50.000</div>
+                    </div>
+                    <div class="service-actions">
+                        <button class="action-btn edit">
+                            <span class="action-icon">✏️</span>
+                            Edit
+                        </button>
+                        <button class="action-btn delete" data-service="Cetak Foto">
+                            <span class="action-icon">🗑️</span>
+                            Hapus
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Service 2 -->
+                <div class="service-card">
+                    <div class="service-image">💼</div>
+                    <div class="service-info">
+                        <div class="service-name">
+                            <span>Kartu Nama</span>
+                        </div>
+                        <div class="service-category">DOKUMEN BISNIS</div>
+                        <p class="service-desc">Kartu nama premium dengan berbagai pilihan bahan dan finishing</p>
+                        <div class="service-price">Rp 25.000 - 100.000</div>
+                    </div>
+                    <div class="service-actions">
+                        <button class="action-btn edit">
+                            <span class="action-icon">✏️</span>
+                            Edit
+                        </button>
+                        <button class="action-btn delete" data-service="Kartu Nama">
+                            <span class="action-icon">🗑️</span>
+                            Hapus
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Service 3 -->
+                <div class="service-card">
+                    <div class="service-image">🚩</div>
+                    <div class="service-info">
+                        <div class="service-name">
+                            <span>Spanduk Vinyl</span>
+                        </div>
+                        <div class="service-category">OUTDOOR</div>
+                        <p class="service-desc">Spanduk tahan cuaca untuk promosi outdoor</p>
+                        <div class="service-price">Rp 30.000/m²</div>
+                    </div>
+                    <div class="service-actions">
+                        <button class="action-btn edit">
+                            <span class="action-icon">✏️</span>
+                            Edit
+                        </button>
+                        <button class="action-btn delete" data-service="Spanduk Vinyl">
+                            <span class="action-icon">🗑️</span>
+                            Hapus
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Service 4 -->
+                <div class="service-card">
+                    <div class="service-image">🏷️</div>
+                    <div class="service-info">
+                        <div class="service-name">
+                            <span>Stiker Custom</span>
+                        </div>
+                        <div class="service-category">LABEL & STIKER</div>
+                        <p class="service-desc">Stiker vinyl, hologram, atau glow in the dark</p>
+                        <div class="service-price">Rp 10.000 - 50.000</div>
+                    </div>
+                    <div class="service-actions">
+                        <button class="action-btn edit">
+                            <span class="action-icon">✏️</span>
+                            Edit
+                        </button>
+                        <button class="action-btn delete" data-service="Stiker Custom">
+                            <span class="action-icon">🗑️</span>
+                            Hapus
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Service 5 -->
+                <div class="service-card">
+                    <div class="service-image">📰</div>
+                    <div class="service-info">
+                        <div class="service-name">
+                            <span>Brosur & Flyer</span>
+                        </div>
+                        <div class="service-category">DOKUMEN PROMOSI</div>
+                        <p class="service-desc">Brosur promosi full color berbagai ukuran kertas</p>
+                        <div class="service-price">Rp 1.500 - 10.000/lbr</div>
+                    </div>
+                    <div class="service-actions">
+                        <button class="action-btn edit">
+                            <span class="action-icon">✏️</span>
+                            Edit
+                        </button>
+                        <button class="action-btn delete" data-service="Brosur & Flyer">
+                            <span class="action-icon">🗑️</span>
+                            Hapus
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Service 6 -->
+                <div class="service-card">
+                    <div class="service-image">📦</div>
+                    <div class="service-info">
+                        <div class="service-name">
+                            <span>Kemasan Produk</span>
+                        </div>
+                        <div class="service-category">PACKAGING</div>
+                        <p class="service-desc">Desain dan cetak kemasan produk custom</p>
+                        <div class="service-price">Rp 50.000 - 500.000</div>
+                    </div>
+                    <div class="service-actions">
+                        <button class="action-btn edit">
+                            <span class="action-icon">✏️</span>
+                            Edit
+                        </button>
+                        <button class="action-btn delete" data-service="Kemasan Produk">
+                            <span class="action-icon">🗑️</span>
+                            Hapus
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Categories Section -->
+            <div class="categories-section">
+                <h3 class="section-title">
+                    Kategori Jasa
+                    <span style="font-size: 12px; color: #666; font-weight: normal;">6 kategori</span>
+                </h3>
+                <div class="categories-list">
+                    <div class="category-tag">FOTO & GAMBAR</div>
+                    <div class="category-tag">DOKUMEN BISNIS</div>
+                    <div class="category-tag">OUTDOOR</div>
+                    <div class="category-tag">LABEL & STIKER</div>
+                    <div class="category-tag">DOKUMEN PROMOSI</div>
+                    <div class="category-tag">PACKAGING</div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Add Service Modal -->
+        <div class="modal-overlay" id="add-service-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Tambah Jasa Baru</h2>
+                    <div class="close-modal" id="close-modal">×</div>
+                </div>
+                
+                <div class="modal-body">
+                    <form id="add-service-form">
+                        <!-- Service Name -->
+                        <div class="form-group">
+                            <label class="form-label" for="service-name">Nama Jasa *</label>
+                            <input type="text" id="service-name" class="form-input" placeholder="Contoh: Cetak Foto" required>
+                        </div>
+                        
+                        <!-- Category -->
+                        <div class="form-group">
+                            <label class="form-label" for="service-category">Kategori *</label>
+                            <select id="service-category" class="form-select" required>
+                                <option value="">Pilih kategori</option>
+                                <option value="FOTO & GAMBAR">FOTO & GAMBAR</option>
+                                <option value="DOKUMEN BISNIS">DOKUMEN BISNIS</option>
+                                <option value="OUTDOOR">OUTDOOR</option>
+                                <option value="LABEL & STIKER">LABEL & STIKER</option>
+                                <option value="DOKUMEN PROMOSI">DOKUMEN PROMOSI</option>
+                                <option value="PACKAGING">PACKAGING</option>
+                                <option value="OTHER">Tambah kategori baru...</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="form-group">
+                            <label class="form-label" for="service-desc">Deskripsi *</label>
+                            <textarea id="service-desc" class="form-textarea" placeholder="Deskripsi lengkap jasa ini..." required></textarea>
+                        </div>
+                        
+                        <!-- Price -->
+                        <div class="form-group">
+                            <label class="form-label" for="service-price">Harga *</label>
+                            <div class="price-input">
+                                <span class="price-prefix">Rp</span>
+                                <input type="text" id="service-price" class="form-input" placeholder="Contoh: 5000 atau 5000-10000" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Options -->
+                        <div class="form-group">
+                            <label class="form-label">Opsi yang Tersedia</label>
+                            <div class="options-grid">
+                                <div class="option-checkbox" data-option="size">
+                                    <input type="checkbox" id="opt-size" style="display: none;">
+                                    <div>📏</div>
+                                    <div>Ukuran</div>
+                                </div>
+                                <div class="option-checkbox" data-option="orientation">
+                                    <input type="checkbox" id="opt-orientation" style="display: none;">
+                                    <div>🔄</div>
+                                    <div>Orientasi</div>
+                                </div>
+                                <div class="option-checkbox" data-option="paper-type">
+                                    <input type="checkbox" id="opt-paper" style="display: none;">
+                                    <div>📄</div>
+                                    <div>Jenis Kertas</div>
+                                </div>
+                                <div class="option-checkbox" data-option="finishing">
+                                    <input type="checkbox" id="opt-finishing" style="display: none;">
+                                    <div>✨</div>
+                                    <div>Finishing</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Image Upload -->
+                        <div class="form-group">
+                            <label class="form-label">Gambar Jasa</label>
+                            <div class="image-upload" id="image-upload">
+                                <div class="upload-icon">📷</div>
+                                <div class="upload-text">Upload gambar jasa</div>
+                                <div class="upload-subtext">Format: JPG, PNG (Max. 2MB)</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Processing Time -->
+                        <div class="form-group">
+                            <label class="form-label" for="processing-time">Waktu Pengerjaan *</label>
+                            <select id="processing-time" class="form-select" required>
+                                <option value="">Pilih waktu pengerjaan</option>
+                                <option value="1-2">1-2 hari kerja</option>
+                                <option value="2-3">2-3 hari kerja</option>
+                                <option value="3-5">3-5 hari kerja</option>
+                                <option value="5-7">5-7 hari kerja</option>
+                                <option value="7-14">1-2 minggu</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="modal-btn modal-cancel" id="cancel-add">Batal</button>
+                    <button class="modal-btn modal-submit" id="submit-add">Simpan Jasa</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Services data
+        let servicesData = [
+            {
+                id: 1,
+                name: "Cetak Foto",
+                category: "FOTO & GAMBAR",
+                desc: "Cetak foto berkualitas tinggi berbagai ukuran dan style",
+                price: "Rp 5.000 - 50.000",
+                icon: "🖨️"
+            },
+            {
+                id: 2,
+                name: "Kartu Nama",
+                category: "DOKUMEN BISNIS",
+                desc: "Kartu nama premium dengan berbagai pilihan bahan dan finishing",
+                price: "Rp 25.000 - 100.000",
+                icon: "💼"
+            },
+            {
+                id: 3,
+                name: "Spanduk Vinyl",
+                category: "OUTDOOR",
+                desc: "Spanduk tahan cuaca untuk promosi outdoor",
+                price: "Rp 30.000/m²",
+                icon: "🚩"
+            },
+            {
+                id: 4,
+                name: "Stiker Custom",
+                category: "LABEL & STIKER",
+                desc: "Stiker vinyl, hologram, atau glow in the dark",
+                price: "Rp 10.000 - 50.000",
+                icon: "🏷️"
+            },
+            {
+                id: 5,
+                name: "Brosur & Flyer",
+                category: "DOKUMEN PROMOSI",
+                desc: "Brosur promosi full color berbagai ukuran kertas",
+                price: "Rp 1.500 - 10.000/lbr",
+                icon: "📰"
+            },
+            {
+                id: 6,
+                name: "Kemasan Produk",
+                category: "PACKAGING",
+                desc: "Desain dan cetak kemasan produk custom",
+                price: "Rp 50.000 - 500.000",
+                icon: "📦"
+            }
+        ];
+        
+        // DOM Elements
+        const addServiceBtn = document.getElementById('add-service-btn');
+        const addServiceModal = document.getElementById('add-service-modal');
+        const closeModal = document.getElementById('close-modal');
+        const cancelAdd = document.getElementById('cancel-add');
+        const submitAdd = document.getElementById('submit-add');
+        const addServiceForm = document.getElementById('add-service-form');
+        const servicesGrid = document.getElementById('services-grid');
+        const optionCheckboxes = document.querySelectorAll('.option-checkbox');
+        
+        // Admin tabs
+        const adminTabs = document.querySelectorAll('.admin-tab');
+        adminTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                adminTabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const tabText = this.textContent;
+                if (tabText !== 'Jasa') {
+                    alert(`Navigasi ke: ${tabText}`);
+                    // In real app: load different admin section
+                }
+            });
+        });
+        
+        // Open add service modal
+        addServiceBtn.addEventListener('click', function() {
+            addServiceModal.style.display = 'flex';
+        });
+        
+        // Close modal
+        function closeAddModal() {
+            addServiceModal.style.display = 'none';
+            addServiceForm.reset();
+            
+            // Reset option checkboxes
+            optionCheckboxes.forEach(opt => {
+                opt.classList.remove('selected');
+            });
+        }
+        
+        closeModal.addEventListener('click', closeAddModal);
+        cancelAdd.addEventListener('click', closeAddModal);
+        
+        // Close modal when clicking outside
+        addServiceModal.addEventListener('click', function(e) {
+            if (e.target === addServiceModal) {
+                closeAddModal();
+            }
+        });
+        
+        // Option checkboxes selection
+        optionCheckboxes.forEach(option => {
+            option.addEventListener('click', function() {
+                this.classList.toggle('selected');
+                const checkbox = this.querySelector('input[type="checkbox"]');
+                checkbox.checked = !checkbox.checked;
+            });
+        });
+        
+        // Image upload
+        const imageUpload = document.getElementById('image-upload');
+        imageUpload.addEventListener('click', function() {
+            alert('Upload gambar jasa - dalam implementasi real, ini akan membuka file picker');
+            // In real app: implement actual file upload
+        });
+        
+        // Category selection - handle new category
+        const categorySelect = document.getElementById('service-category');
+        categorySelect.addEventListener('change', function() {
+            if (this.value === 'OTHER') {
+                const newCategory = prompt('Masukkan nama kategori baru:');
+                if (newCategory && newCategory.trim()) {
+                    // Add new option
+                    const newOption = document.createElement('option');
+                    newOption.value = newCategory.toUpperCase();
+                    newOption.textContent = newCategory.toUpperCase();
+                    
+                    // Insert before "Tambah kategori baru..."
+                    const otherOption = this.querySelector('option[value="OTHER"]');
+                    this.insertBefore(newOption, otherOption);
+                    
+                    // Select the new category
+                    this.value = newCategory.toUpperCase();
+                } else {
+                    this.value = '';
+                }
+            }
+        });
+        
+        // Add new service
+        submitAdd.addEventListener('click', function() {
+            // Get form values
+            const serviceName = document.getElementById('service-name').value.trim();
+            const serviceCategory = document.getElementById('service-category').value;
+            const serviceDesc = document.getElementById('service-desc').value.trim();
+            const servicePrice = document.getElementById('service-price').value.trim();
+            const processingTime = document.getElementById('processing-time').value;
+            
+            // Validation
+            if (!serviceName || !serviceCategory || !serviceDesc || !servicePrice || !processingTime) {
+                alert('Harap isi semua field yang wajib diisi (*)');
+                return;
+            }
+            
+            // Get selected options
+            const selectedOptions = [];
+            document.querySelectorAll('.option-checkbox.selected').forEach(opt => {
+                selectedOptions.push(opt.dataset.option);
+            });
+            
+            // Create new service object
+            const newService = {
+                id: servicesData.length + 1,
+                name: serviceName,
+                category: serviceCategory,
+                desc: serviceDesc,
+                price: `Rp ${servicePrice}`,
+                icon: '🆕' // Default icon for new services
+            };
+            
+            // Add to services data
+            servicesData.push(newService);
+            
+            // Create new service card
+            const serviceCard = document.createElement('div');
+            serviceCard.className = 'service-card';
+            serviceCard.innerHTML = `
+                <div class="service-image">${newService.icon}</div>
+                <div class="service-info">
+                    <div class="service-name">
+                        <span>${newService.name}</span>
+                    </div>
+                    <div class="service-category">${newService.category}</div>
+                    <p class="service-desc">${newService.desc}</p>
+                    <div class="service-price">${newService.price}</div>
+                </div>
+                <div class="service-actions">
+                    <button class="action-btn edit">
+                        <span class="action-icon">✏️</span>
+                        Edit
+                    </button>
+                    <button class="action-btn delete" data-service="${newService.name}">
+                        <span class="action-icon">🗑️</span>
+                        Hapus
+                    </button>
+                </div>
+            `;
+            
+            // Add to grid (at the beginning)
+            servicesGrid.prepend(serviceCard);
+            
+            // Update categories list if needed
+            const categoriesList = document.querySelector('.categories-list');
+            const existingCategories = Array.from(categoriesList.querySelectorAll('.category-tag'))
+                .map(tag => tag.textContent);
+            
+            if (!existingCategories.includes(newService.category)) {
+                const newCategoryTag = document.createElement('div');
+                newCategoryTag.className = 'category-tag';
+                newCategoryTag.textContent = newService.category;
+                categoriesList.appendChild(newCategoryTag);
+                
+                // Update category count
+                const categoryCount = categoriesList.querySelectorAll('.category-tag').length;
+                document.querySelector('.section-title span').textContent = `${categoryCount} kategori`;
+            }
+            
+            // Close modal and reset form
+            closeAddModal();
+            
+            // Show success message
+            alert(`✅ Jasa "${serviceName}" berhasil ditambahkan!`);
+            
+            // Add event listeners to new delete button
+            const newDeleteBtn = serviceCard.querySelector('.delete');
+            newDeleteBtn.addEventListener('click', handleDeleteService);
+        });
+        
+        // Delete service function
+        function handleDeleteService(e) {
+            const serviceName = this.dataset.service;
+            
+            if (confirm(`Hapus jasa "${serviceName}"?\n\nTindakan ini tidak dapat dibatalkan.`)) {
+                const serviceCard = this.closest('.service-card');
+                
+                // Remove from DOM with animation
+                serviceCard.style.opacity = '0';
+                serviceCard.style.transform = 'translateX(-20px)';
+                
+                setTimeout(() => {
+                    serviceCard.remove();
+                    
+                    // Remove from data array
+                    const serviceIndex = servicesData.findIndex(s => s.name === serviceName);
+                    if (serviceIndex > -1) {
+                        servicesData.splice(serviceIndex, 1);
+                    }
+                    
+                    // Show success message
+                    alert(`✅ Jasa "${serviceName}" berhasil dihapus!`);
+                }, 300);
+            }
+        }
+        
+        // Add delete event listeners to existing buttons
+        document.querySelectorAll('.action-btn.delete').forEach(btn => {
+            btn.addEventListener('click', handleDeleteService);
+        });
+        
+        // Edit service (placeholder)
+        document.querySelectorAll('.action-btn.edit').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const serviceName = this.closest('.service-card').querySelector('.service-name span').textContent;
+                alert(`Edit jasa "${serviceName}" - Fitur edit sedang dalam pengembangan`);
+                // In real app: open edit modal with pre-filled data
+            });
+        });
+        
+        // Adjust layout
+        function adjustLayout() {
+            const container = document.querySelector('.mobile-container');
+            container.style.minHeight = window.innerHeight + 'px';
+        }
+        
+        window.addEventListener('resize', adjustLayout);
+        window.addEventListener('orientationchange', adjustLayout);
+        adjustLayout();
+    </script>
+</body>
+</html>

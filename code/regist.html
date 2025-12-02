@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Register - Mobile Full Screen</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background-color: #ffffff;
+            color: #000000;
+        }
+        
+        .mobile-container {
+            width: 100%;
+            height: 100vh;
+            height: -webkit-fill-available;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow: hidden;
+        }
+        
+        /* Header lebih kecil */
+        .header {
+            padding: 20px 0 15px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+            margin-bottom: 15px;
+            flex-shrink: 0;
+        }
+        
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        /* Form container dengan tinggi tetap */
+        .form-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* Form yang bisa discroll jika perlu, tapi dioptimalkan agar tidak perlu scroll */
+        #register-form {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-fields {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+            flex-shrink: 0;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #333;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            background-color: #fff;
+            color: #000;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #888;
+        }
+        
+        .input-field::placeholder {
+            color: #999;
+            font-size: 14px;
+        }
+        
+        /* Button container */
+        .button-container {
+            margin-top: auto;
+            padding: 10px 0;
+            flex-shrink: 0;
+        }
+        
+        .register-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: #f0f0f0;
+            border: 1px solid #333;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #000;
+            cursor: pointer;
+        }
+        
+        .register-btn:active {
+            background-color: #e0e0e0;
+        }
+        
+        /* Login link lebih kecil */
+        .login-link {
+            text-align: center;
+            padding: 15px 0;
+            font-size: 13px;
+            border-top: 1px solid #e0e0e0;
+            margin-top: 10px;
+            flex-shrink: 0;
+        }
+        
+        .login-link a {
+            color: #333;
+            font-weight: 500;
+            text-decoration: none;
+        }
+        
+        /* Media query untuk berbagai ukuran layar mobile */
+        @media (max-height: 700px) {
+            .mobile-container {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 15px 0 10px;
+                margin-bottom: 10px;
+            }
+            
+            .header h1 {
+                font-size: 18px;
+            }
+            
+            .form-group {
+                margin-bottom: 12px;
+            }
+            
+            .input-field {
+                padding: 10px 8px;
+                font-size: 14px;
+            }
+            
+            .button-container {
+                padding: 8px 0;
+            }
+            
+            .register-btn {
+                padding: 12px;
+            }
+            
+            .login-link {
+                padding: 12px 0;
+            }
+        }
+        
+        @media (max-height: 600px) {
+            .mobile-container {
+                padding: 10px;
+            }
+            
+            .header {
+                padding: 10px 0 8px;
+                margin-bottom: 8px;
+            }
+            
+            .header h1 {
+                font-size: 17px;
+            }
+            
+            .header p {
+                font-size: 12px;
+            }
+            
+            .form-group {
+                margin-bottom: 8px;
+            }
+            
+            .form-label {
+                font-size: 12px;
+                margin-bottom: 4px;
+            }
+            
+            .input-field {
+                padding: 8px;
+                font-size: 13px;
+                border-radius: 4px;
+            }
+            
+            .button-container {
+                padding: 6px 0;
+            }
+            
+            .register-btn {
+                padding: 10px;
+                font-size: 14px;
+                border-radius: 4px;
+            }
+            
+            .login-link {
+                padding: 10px 0;
+                font-size: 12px;
+            }
+        }
+        
+        /* Untuk layar yang sangat kecil */
+        @media (max-height: 500px) {
+            .header h1 {
+                font-size: 16px;
+            }
+            
+            .header p {
+                display: none; /* Sembunyikan deskripsi jika layar sangat kecil */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <div class="header">
+            <h1>Buat Akun Baru</h1>
+            <p>Isi data diri Anda untuk mendaftar</p>
+        </div>
+        
+        <div class="form-container">
+            <form id="register-form">
+                <div class="form-fields">
+                    <!-- Username -->
+                    <div class="form-group">
+                        <label class="form-label" for="username">Username</label>
+                        <input type="text" id="username" class="input-field" placeholder="Masukkan username" required>
+                    </div>
+                    
+                    <!-- Name -->
+                    <div class="form-group">
+                        <label class="form-label" for="name">Nama Lengkap</label>
+                        <input type="text" id="name" class="input-field" placeholder="Masukkan nama lengkap" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="name">Phone</label>
+                        <input type="text" id="name" class="input-field" placeholder="Masukkan nama lengkap" required>
+                    </div>
+                    
+                    <!-- Email -->
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email</label>
+                        <input type="email" id="email" class="input-field" placeholder="contoh@email.com" required>
+                    </div>
+                    
+                    <!-- Password -->
+                    <div class="form-group">
+                        <label class="form-label" for="password">Password</label>
+                        <input type="password" id="password" class="input-field" placeholder="Masukkan password" required>
+                    </div>
+                    
+                    <!-- Confirm Password -->
+                    <div class="form-group">
+                        <label class="form-label" for="confirm-password">Konfirmasi Password</label>
+                        <input type="password" id="confirm-password" class="input-field" placeholder="Ulangi password" required>
+                    </div>
+                </div>
+                
+                <div class="button-container">
+                    <button type="submit" class="register-btn">Daftar Sekarang</button>
+                </div>
+            </form>
+            
+            <div class="login-link">
+                <p>Sudah punya akun? <a href="#">Masuk di sini</a></p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Form validation
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            
+            if (password !== confirmPassword) {
+                alert('Password dan konfirmasi password tidak cocok');
+                return;
+            }
+            
+            // Simulasi proses registrasi
+            alert('Registrasi berhasil! (simulasi)');
+            console.log('Data registrasi:');
+            console.log('Username:', document.getElementById('username').value);
+            console.log('Nama:', document.getElementById('name').value);
+            console.log('Email:', document.getElementById('email').value);
+        });
+        
+        // Focus effect untuk input fields
+        const inputs = document.querySelectorAll('.input-field');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.style.borderColor = '#888';
+            });
+            
+            input.addEventListener('blur', function() {
+                this.style.borderColor = '#ccc';
+            });
+        });
+        
+        // Adjust height untuk mobile browser yang berbeda
+        function adjustHeight() {
+            const vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+            
+            const container = document.querySelector('.mobile-container');
+            container.style.height = window.innerHeight + 'px';
+        }
+        
+        window.addEventListener('resize', adjustHeight);
+        window.addEventListener('orientationchange', adjustHeight);
+        adjustHeight();
+    </script>
+</body>
+</html>

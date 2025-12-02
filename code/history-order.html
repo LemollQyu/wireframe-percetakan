@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>History Pesanan - PrintShop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+            background-color: #f5f5f5;
+            color: #000000;
+            -webkit-text-size-adjust: 100%;
+        }
+        
+        .mobile-container {
+            width: 100%;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* Header */
+        .history-header {
+            position: sticky;
+            top: 0;
+            background-color: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 15px;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .filter-button {
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .filter-icon {
+            font-size: 16px;
+        }
+        
+        /* Tabs Navigation */
+        .order-tabs {
+            display: flex;
+            border-bottom: 1px solid #e0e0e0;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 5px;
+        }
+        
+        .order-tab {
+            padding: 10px 15px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            border-bottom: 2px solid transparent;
+            margin-right: 10px;
+        }
+        
+        .order-tab.active {
+            border-bottom-color: #000;
+            font-weight: 600;
+        }
+        
+        /* Main Content */
+        .history-content {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 15px;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        
+        .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #666;
+        }
+        
+        .empty-desc {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 20px;
+        }
+        
+        .empty-action {
+            display: inline-block;
+            padding: 12px 25px;
+            background-color: #000;
+            color: white;
+            border-radius: 25px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        /* Order Cards */
+        .orders-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .order-card {
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .order-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        /* Order Header */
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .order-id {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .order-date {
+            font-size: 13px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* Status Badge */
+        .order-status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background-color: #fff3e0;
+            color: #f57c00;
+            border: 1px solid #ffcc80;
+        }
+        
+        .status-processing {
+            background-color: #e3f2fd;
+            color: #1976d2;
+            border: 1px solid #90caf9;
+        }
+        
+        .status-completed {
+            background-color: #e8f5e9;
+            color: #388e3c;
+            border: 1px solid #a5d6a7;
+        }
+        
+        .status-cancelled {
+            background-color: #ffebee;
+            color: #d32f2f;
+            border: 1px solid #ef9a9a;
+        }
+        
+        /* Order Items */
+        .order-items {
+            margin-bottom: 15px;
+        }
+        
+        .order-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .item-image {
+            width: 60px;
+            height: 60px;
+            background-color: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        
+        .item-info {
+            flex: 1;
+        }
+        
+        .item-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .item-details {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 3px;
+        }
+        
+        .item-quantity {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        /* Order Footer */
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #f0f0f0;
+        }
+        
+        .order-total {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .order-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            padding: 8px 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            background-color: #f9f9f9;
+        }
+        
+        .action-btn.primary {
+            background-color: #000;
+            color: white;
+            border-color: #000;
+        }
+        
+        /* Filter Modal */
+        .filter-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        .filter-content {
+            background-color: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .filter-header {
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .filter-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .close-filter {
+            font-size: 24px;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background-color: #f5f5f5;
+        }
+        
+        .filter-body {
+            padding: 20px;
+        }
+        
+        .filter-section {
+            margin-bottom: 25px;
+        }
+        
+        .filter-section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .filter-option {
+            padding: 8px 15px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            background-color: #f9f9f9;
+        }
+        
+        .filter-option.selected {
+            background-color: #000;
+            color: white;
+            border-color: #000;
+        }
+        
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        .filter-reset {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+            font-weight: 500;
+        }
+        
+        .filter-apply {
+            flex: 1;
+            padding: 12px;
+            background-color: #000;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: sticky;
+            bottom: 0;
+            background-color: #fff;
+            border-top: 1px solid #e0e0e0;
+            padding: 10px 0;
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 8px;
+        }
+        
+        .nav-item.active {
+            background-color: #f5f5f5;
+        }
+        
+        .nav-icon {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+        
+        .nav-label {
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        /* Responsive */
+        @media (max-width: 360px) {
+            .history-header {
+                padding: 12px;
+            }
+            
+            .order-card {
+                padding: 12px;
+            }
+            
+            .item-image {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+            
+            .action-btn {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+        }
+        
+        @media (max-height: 600px) {
+            .empty-state {
+                padding: 40px 20px;
+            }
+            
+            .filter-content {
+                max-height: 70vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- Header -->
+        <header class="history-header">
+            <div class="header-top">
+                <h1 class="header-title">Pesanan Saya</h1>
+                <div class="filter-button" id="filter-btn">
+                    <span class="filter-icon">⚙️</span>
+                    Filter
+                </div>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="order-tabs">
+                <div class="order-tab active" data-tab="all">Semua</div>
+                <div class="order-tab" data-tab="pending">Menunggu</div>
+                <div class="order-tab" data-tab="processing">Diproses</div>
+                <div class="order-tab" data-tab="completed">Selesai</div>
+                <div class="order-tab" data-tab="cancelled">Dibatalkan</div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="history-content">
+            <!-- Empty State (hidden by default) -->
+            <div class="empty-state" id="empty-state" style="display: none;">
+                <div class="empty-icon">📭</div>
+                <h2 class="empty-title">Belum ada pesanan</h2>
+                <p class="empty-desc">Mulai pesan layanan percetakan Anda sekarang</p>
+                <a href="#" class="empty-action">Pesan Sekarang</a>
+            </div>
+            
+            <!-- Orders List -->
+            <div class="orders-list" id="orders-list">
+                <!-- Order 1: Completed -->
+                <div class="order-card" data-order="completed">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">ORDER #PRINT-2024-00123</div>
+                            <div class="order-date">12 Jan 2024, 14:30</div>
+                        </div>
+                        <div class="order-status status-completed">Selesai</div>
+                    </div>
+                    
+                    <div class="order-items">
+                        <div class="order-item">
+                            <div class="item-image">🖼️</div>
+                            <div class="item-info">
+                                <div class="item-name">Cetak Foto</div>
+                                <div class="item-details">4R, Portrait, Modern</div>
+                                <div class="item-quantity">10 pcs</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-footer">
+                        <div class="order-total">Rp 77.500</div>
+                        <div class="order-actions">
+                            <button class="action-btn" onclick="trackOrder('PRINT-2024-00123')">Lacak</button>
+                            <button class="action-btn primary" onclick="reorder('PRINT-2024-00123')">Pesan Lagi</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order 2: Processing -->
+                <div class="order-card" data-order="processing">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">ORDER #PRINT-2024-00122</div>
+                            <div class="order-date">11 Jan 2024, 09:15</div>
+                        </div>
+                        <div class="order-status status-processing">Sedang Diproses</div>
+                    </div>
+                    
+                    <div class="order-items">
+                        <div class="order-item">
+                            <div class="item-image">💼</div>
+                            <div class="item-info">
+                                <div class="item-name">Kartu Nama Premium</div>
+                                <div class="item-details">Art Paper 260gsm, Laminasi Doff</div>
+                                <div class="item-quantity">200 pcs</div>
+                            </div>
+                        </div>
+                        <div class="order-item">
+                            <div class="item-image">🏷️</div>
+                            <div class="item-info">
+                                <div class="item-name">Stiker Logo</div>
+                                <div class="item-details">Vinyl, 10x10cm</div>
+                                <div class="item-quantity">50 pcs</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-footer">
+                        <div class="order-total">Rp 185.000</div>
+                        <div class="order-actions">
+                            <button class="action-btn primary" onclick="trackOrder('PRINT-2024-00122')">Lacak Pesanan</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order 3: Pending Payment -->
+                <div class="order-card" data-order="pending">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">ORDER #PRINT-2024-00121</div>
+                            <div class="order-date">10 Jan 2024, 16:45</div>
+                        </div>
+                        <div class="order-status status-pending">Menunggu Pembayaran</div>
+                    </div>
+                    
+                    <div class="order-items">
+                        <div class="order-item">
+                            <div class="item-image">📰</div>
+                            <div class="item-info">
+                                <div class="item-name">Brosur Promosi</div>
+                                <div class="item-details">A4, Full Color, 150gsm</div>
+                                <div class="item-quantity">500 pcs</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-footer">
+                        <div class="order-total">Rp 750.000</div>
+                        <div class="order-actions">
+                            <button class="action-btn" onclick="cancelOrder('PRINT-2024-00121')">Batalkan</button>
+                            <button class="action-btn primary" onclick="payOrder('PRINT-2024-00121')">Bayar</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order 4: Cancelled -->
+                <div class="order-card" data-order="cancelled">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">ORDER #PRINT-2024-00120</div>
+                            <div class="order-date">9 Jan 2024, 11:20</div>
+                        </div>
+                        <div class="order-status status-cancelled">Dibatalkan</div>
+                    </div>
+                    
+                    <div class="order-items">
+                        <div class="order-item">
+                            <div class="item-image">🚩</div>
+                            <div class="item-info">
+                                <div class="item-name">Spanduk Vinyl</div>
+                                <div class="item-details">2x1 meter, Full Color</div>
+                                <div class="item-quantity">1 pcs</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-footer">
+                        <div class="order-total">Rp 150.000</div>
+                        <div class="order-actions">
+                            <button class="action-btn" onclick="viewDetails('PRINT-2024-00120')">Detail</button>
+                            <button class="action-btn primary" onclick="reorder('PRINT-2024-00120')">Pesan Lagi</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Filter Modal -->
+        <div class="filter-modal" id="filter-modal">
+            <div class="filter-content">
+                <div class="filter-header">
+                    <h2 class="filter-title">Filter Pesanan</h2>
+                    <div class="close-filter" id="close-filter">×</div>
+                </div>
+                
+                <div class="filter-body">
+                    <!-- Status Filter -->
+                    <div class="filter-section">
+                        <h3 class="filter-section-title">Status Pesanan</h3>
+                        <div class="filter-options">
+                            <div class="filter-option" data-filter="status" data-value="all">Semua</div>
+                            <div class="filter-option" data-filter="status" data-value="pending">Menunggu</div>
+                            <div class="filter-option" data-filter="status" data-value="processing">Diproses</div>
+                            <div class="filter-option" data-filter="status" data-value="completed">Selesai</div>
+                            <div class="filter-option" data-filter="status" data-value="cancelled">Dibatalkan</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Time Filter -->
+                    <div class="filter-section">
+                        <h3 class="filter-section-title">Periode Waktu</h3>
+                        <div class="filter-options">
+                            <div class="filter-option" data-filter="time" data-value="all">Semua Waktu</div>
+                            <div class="filter-option" data-filter="time" data-value="week">1 Minggu</div>
+                            <div class="filter-option" data-filter="time" data-value="month">1 Bulan</div>
+                            <div class="filter-option" data-filter="time" data-value="3months">3 Bulan</div>
+                            <div class="filter-option" data-filter="time" data-value="year">1 Tahun</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Service Filter -->
+                    <div class="filter-section">
+                        <h3 class="filter-section-title">Jenis Layanan</h3>
+                        <div class="filter-options">
+                            <div class="filter-option" data-filter="service" data-value="all">Semua Layanan</div>
+                            <div class="filter-option" data-filter="service" data-value="photo">Cetak Foto</div>
+                            <div class="filter-option" data-filter="service" data-value="business-card">Kartu Nama</div>
+                            <div class="filter-option" data-filter="service" data-value="banner">Spanduk</div>
+                            <div class="filter-option" data-filter="service" data-value="brochure">Brosur</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="filter-actions">
+                    <button class="filter-reset" id="reset-filter">Reset</button>
+                    <button class="filter-apply" id="apply-filter">Terapkan Filter</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <div class="nav-item">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-label">Beranda</div>
+            </div>
+            <div class="nav-item active">
+                <div class="nav-icon">📋</div>
+                <div class="nav-label">Pesanan</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">📱</div>
+                <div class="nav-label">Upload</div>
+            </div>
+            <div class="nav-item">
+                <div class="nav-icon">👤</div>
+                <div class="nav-label">Profil</div>
+            </div>
+        </nav>
+    </div>
+    
+    <script>
+        // Filter state
+        let filterState = {
+            status: 'all',
+            time: 'all',
+            service: 'all'
+        };
+        
+        // DOM Elements
+        const tabs = document.querySelectorAll('.order-tab');
+        const orderCards = document.querySelectorAll('.order-card');
+        const filterModal = document.getElementById('filter-modal');
+        const filterBtn = document.getElementById('filter-btn');
+        const closeFilter = document.getElementById('close-filter');
+        const resetFilterBtn = document.getElementById('reset-filter');
+        const applyFilterBtn = document.getElementById('apply-filter');
+        const emptyState = document.getElementById('empty-state');
+        const ordersList = document.getElementById('orders-list');
+        const filterOptions = document.querySelectorAll('.filter-option');
+        
+        // Tab switching
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs
+                tabs.forEach(t => t.classList.remove('active'));
+                // Add active class to clicked tab
+                this.classList.add('active');
+                
+                const tabType = this.dataset.tab;
+                filterOrderCards(tabType);
+            });
+        });
+        
+        // Filter order cards by status
+        function filterOrderCards(status) {
+            let visibleCount = 0;
+            
+            orderCards.forEach(card => {
+                const cardStatus = card.dataset.order;
+                
+                if (status === 'all' || cardStatus === status) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Show/hide empty state
+            if (visibleCount === 0) {
+                ordersList.style.display = 'none';
+                emptyState.style.display = 'block';
+            } else {
+                ordersList.style.display = 'flex';
+                emptyState.style.display = 'none';
+            }
+        }
+        
+        // Filter modal
+        filterBtn.addEventListener('click', function() {
+            filterModal.style.display = 'flex';
+        });
+        
+        closeFilter.addEventListener('click', function() {
+            filterModal.style.display = 'none';
+        });
+        
+        // Close modal when clicking outside
+        filterModal.addEventListener('click', function(e) {
+            if (e.target === filterModal) {
+                filterModal.style.display = 'none';
+            }
+        });
+        
+        // Filter options selection
+        filterOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                const filterType = this.dataset.filter;
+                const filterValue = this.dataset.value;
+                
+                // Remove selected class from all options of same type
+                document.querySelectorAll(`[data-filter="${filterType}"]`).forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Add selected class to clicked option
+                this.classList.add('selected');
+                
+                // Update filter state
+                filterState[filterType] = filterValue;
+            });
+        });
+        
+        // Reset filter
+        resetFilterBtn.addEventListener('click', function() {
+            // Reset filter state
+            filterState = {
+                status: 'all',
+                time: 'all',
+                service: 'all'
+            };
+            
+            // Remove selected class from all options
+            filterOptions.forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Select "all" options
+            document.querySelectorAll('[data-value="all"]').forEach(opt => {
+                opt.classList.add('selected');
+            });
+        });
+        
+        // Apply filter
+        applyFilterBtn.addEventListener('click', function() {
+            filterModal.style.display = 'none';
+            
+            // Apply filters to order cards
+            let visibleCount = 0;
+            
+            orderCards.forEach(card => {
+                const cardStatus = card.dataset.order;
+                const cardService = card.querySelector('.item-name').textContent.toLowerCase();
+                
+                // Check status filter
+                const statusMatch = filterState.status === 'all' || cardStatus === filterState.status;
+                
+                // Check service filter (simplified)
+                let serviceMatch = true;
+                if (filterState.service !== 'all') {
+                    serviceMatch = cardService.includes(filterState.service.replace('-', ' '));
+                }
+                
+                if (statusMatch && serviceMatch) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Update tab to reflect filter
+            if (filterState.status !== 'all') {
+                tabs.forEach(tab => tab.classList.remove('active'));
+                document.querySelector(`[data-tab="${filterState.status}"]`).classList.add('active');
+            }
+            
+            // Show/hide empty state
+            if (visibleCount === 0) {
+                ordersList.style.display = 'none';
+                emptyState.style.display = 'block';
+            } else {
+                ordersList.style.display = 'flex';
+                emptyState.style.display = 'none';
+            }
+            
+            // Update filter button to show active filters
+            const activeFiltersCount = Object.values(filterState).filter(val => val !== 'all').length;
+            if (activeFiltersCount > 0) {
+                filterBtn.innerHTML = `<span class="filter-icon">⚙️</span> Filter (${activeFiltersCount})`;
+            } else {
+                filterBtn.innerHTML = `<span class="filter-icon">⚙️</span> Filter`;
+            }
+        });
+        
+        // Order action functions
+        function trackOrder(orderId) {
+            alert(`Melacak pesanan: ${orderId}\n\nAnda akan diarahkan ke halaman tracking.`);
+            // In real app: window.location.href = `/order/track/${orderId}`;
+        }
+        
+        function reorder(orderId) {
+            if (confirm(`Pesan lagi order ${orderId}?\n\nPesanan sebelumnya akan ditambahkan ke keranjang.`)) {
+                alert(`Pesanan ${orderId} berhasil ditambahkan ke keranjang!`);
+                // In real app: API call to reorder
+            }
+        }
+        
+        function cancelOrder(orderId) {
+            if (confirm(`Batalkan pesanan ${orderId}?\n\nPesanan yang sudah dibatalkan tidak dapat dikembalikan.`)) {
+                // Update card status
+                const card = document.querySelector(`[data-order*="${orderId.split('-')[2]}"]`);
+                if (card) {
+                    card.querySelector('.order-status').className = 'order-status status-cancelled';
+                    card.querySelector('.order-status').textContent = 'Dibatalkan';
+                    card.dataset.order = 'cancelled';
+                    
+                    // Update actions buttons
+                    const actionsDiv = card.querySelector('.order-actions');
+                    actionsDiv.innerHTML = `
+                        <button class="action-btn" onclick="viewDetails('${orderId}')">Detail</button>
+                        <button class="action-btn primary" onclick="reorder('${orderId}')">Pesan Lagi</button>
+                    `;
+                }
+                
+                alert(`Pesanan ${orderId} berhasil dibatalkan.`);
+            }
+        }
+        
+        function payOrder(orderId) {
+            alert(`Melanjutkan pembayaran untuk order: ${orderId}\n\nAnda akan diarahkan ke halaman pembayaran.`);
+            // In real app: window.location.href = `/order/pay/${orderId}`;
+        }
+        
+        function viewDetails(orderId) {
+            alert(`Melihat detail order: ${orderId}\n\nAnda akan diarahkan ke halaman detail pesanan.`);
+            // In real app: window.location.href = `/order/detail/${orderId}`;
+        }
+        
+        // Bottom navigation
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', function() {
+                // Remove active class from all items
+                navItems.forEach(nav => nav.classList.remove('active'));
+                // Add active class to clicked item
+                this.classList.add('active');
+                
+                const label = this.querySelector('.nav-label').textContent;
+                if (label !== 'Pesanan') {
+                    alert(`Navigasi ke: ${label}`);
+                    // In real app: navigate to respective page
+                }
+            });
+        });
+        
+        // Adjust layout
+        function adjustLayout() {
+            const container = document.querySelector('.mobile-container');
+            container.style.minHeight = window.innerHeight + 'px';
+        }
+        
+        window.addEventListener('resize', adjustLayout);
+        window.addEventListener('orientationchange', adjustLayout);
+        adjustLayout();
+        
+        // Initialize filter options
+        document.querySelectorAll('[data-value="all"]').forEach(opt => {
+            opt.classList.add('selected');
+        });
+    </script>
+</body>
+</html>

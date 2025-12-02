@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Admin - Kelola Order</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+            background-color: #f5f5f5;
+            color: #000000;
+            -webkit-text-size-adjust: 100%;
+        }
+        
+        .mobile-container {
+            width: 100%;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* Admin Header */
+        .admin-header {
+            position: sticky;
+            top: 0;
+            background-color: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 15px;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .admin-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .admin-stats {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #000;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+            margin-top: 2px;
+        }
+        
+        /* Admin Tabs */
+        .admin-tabs {
+            display: flex;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 5px;
+            gap: 10px;
+        }
+        
+        .admin-tab {
+            padding: 8px 15px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            border-radius: 20px;
+            background-color: #f0f0f0;
+            border: 1px solid #ddd;
+        }
+        
+        .admin-tab.active {
+            background-color: #000;
+            color: white;
+            border-color: #000;
+        }
+        
+        /* Filter & Search Bar */
+        .filter-bar {
+            background-color: #fff;
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            flex-shrink: 0;
+        }
+        
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .search-btn {
+            padding: 12px 20px;
+            background-color: #000;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .quick-filters {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding-bottom: 5px;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .quick-filter {
+            padding: 8px 15px;
+            font-size: 13px;
+            white-space: nowrap;
+            border-radius: 20px;
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            cursor: pointer;
+        }
+        
+        .quick-filter.active {
+            background-color: #000;
+            color: white;
+            border-color: #000;
+        }
+        
+        /* Main Content */
+        .admin-content {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 15px;
+        }
+        
+        /* Orders List */
+        .orders-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        /* Order Card */
+        .order-card {
+            background-color: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .order-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .order-card.priority {
+            border-left: 4px solid #f57c00;
+        }
+        
+        .order-card.urgent {
+            border-left: 4px solid #d32f2f;
+        }
+        
+        /* Order Header */
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .order-info {
+            flex: 1;
+        }
+        
+        .order-id {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: #000;
+        }
+        
+        .order-time {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .order-customer {
+            font-size: 14px;
+            color: #333;
+            margin-top: 5px;
+        }
+        
+        /* Status Badge */
+        .order-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-new {
+            background-color: #e3f2fd;
+            color: #1976d2;
+            border: 1px solid #90caf9;
+        }
+        
+        .status-pending {
+            background-color: #fff3e0;
+            color: #f57c00;
+            border: 1px solid #ffcc80;
+        }
+        
+        .status-processing {
+            background-color: #e8f5e9;
+            color: #388e3c;
+            border: 1px solid #a5d6a7;
+        }
+        
+        .status-ready {
+            background-color: #f3e5f5;
+            color: #7b1fa2;
+            border: 1px solid #ce93d8;
+        }
+        
+        .status-shipped {
+            background-color: #e0f7fa;
+            color: #00838f;
+            border: 1px solid #80deea;
+        }
+        
+        .status-delivered {
+            background-color: #e8eaf6;
+            color: #303f9f;
+            border: 1px solid #9fa8da;
+        }
+        
+        .status-cancelled {
+            background-color: #ffebee;
+            color: #d32f2f;
+            border: 1px solid #ef9a9a;
+        }
+        
+        /* Order Items */
+        .order-items {
+            margin-bottom: 15px;
+        }
+        
+        .order-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .item-image {
+            width: 50px;
+            height: 50px;
+            background-color: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        
+        .item-info {
+            flex: 1;
+        }
+        
+        .item-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+        
+        .item-details {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .item-quantity {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        /* Order Footer */
+        .order-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #f0f0f0;
+        }
+        
+        .order-total {
+            font-size: 16px;
+            font-weight: 700;
+        }
+        
+        .order-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            padding: 8px 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            background-color: #f9f9f9;
+        }
+        
+        .action-btn.primary {
+            background-color: #000;
+            color: white;
+            border-color: #000;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+        
+        .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #666;
+        }
+        
+        .empty-desc {
+            font-size: 14px;
+            color: #999;
+            margin-bottom: 20px;
+        }
+        
+        /* Order Detail Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .close-modal {
+            font-size: 24px;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background-color: #f5f5f5;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        /* Modal Sections */
+        .modal-section {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .modal-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-icon {
+            font-size: 18px;
+        }
+        
+        /* Order Info in Modal */
+        .order-detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f9f9f9;
+        }
+        
+        .order-detail-item:last-child {
+            border-bottom: none;
+        }
+        
+        .detail-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .detail-value {
+            font-size: 14px;
+            font-weight: 500;
+            text-align: right;
+        }
+        
+        /* Status Update */
+        .status-update {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .status-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .status-option {
+            padding: 8px 15px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            background-color: #fff;
+        }
+        
+        .status-option.active {
+            background-color: #000;
+            color: white;
+            border-color: #000;
+        }
+        
+        /* Notes Section */
+        .notes-section {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+        
+        .notes-textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            resize: vertical;
+            background-color: #fff;
+            margin-top: 10px;
+        }
+        
+        /* Modal Actions */
+        .modal-actions {
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            border: 1px solid;
+        }
+        
+        .modal-cancel {
+            background-color: #f9f9f9;
+            border-color: #ccc;
+            color: #333;
+        }
+        
+        .modal-save {
+            background-color: #000;
+            border-color: #000;
+            color: #fff;
+        }
+        
+        /* Responsive */
+        @media (max-width: 360px) {
+            .admin-header {
+                padding: 12px;
+            }
+            
+            .filter-bar {
+                padding: 12px;
+            }
+            
+            .order-card {
+                padding: 12px;
+            }
+            
+            .item-image {
+                width: 45px;
+                height: 45px;
+            }
+            
+            .action-btn {
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+        }
+        
+        @media (max-height: 600px) {
+            .modal-content {
+                max-height: 80vh;
+            }
+            
+            .modal-body {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- Admin Header -->
+        <header class="admin-header">
+            <div class="header-top">
+                <h1 class="admin-title">Kelola Order</h1>
+                <div class="admin-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="pending-count">12</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="today-count">5</div>
+                        <div class="stat-label">Hari Ini</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Admin Tabs -->
+            <div class="admin-tabs">
+                <div class="admin-tab active" data-tab="orders">Order</div>
+                <div class="admin-tab" data-tab="customers">Pelanggan</div>
+                <div class="admin-tab" data-tab="reports">Laporan</div>
+                <div class="admin-tab" data-tab="settings">Pengaturan</div>
+            </div>
+        </header>
+        
+        <!-- Filter & Search Bar -->
+        <div class="filter-bar">
+            <div class="search-container">
+                <input type="text" class="search-input" id="search-input" placeholder="Cari order ID atau nama pelanggan...">
+                <button class="search-btn" id="search-btn">Cari</button>
+            </div>
+            
+            <div class="quick-filters">
+                <div class="quick-filter active" data-filter="all">Semua</div>
+                <div class="quick-filter" data-filter="new">Baru (3)</div>
+                <div class="quick-filter" data-filter="pending">Menunggu</div>
+                <div class="quick-filter" data-filter="processing">Diproses</div>
+                <div class="quick-filter" data-filter="ready">Siap</div>
+                <div class="quick-filter" data-filter="urgent">Urgent</div>
+                <div class="quick-filter" data-filter="today">Hari Ini</div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <main class="admin-content">
+            <!-- Empty State (hidden by default) -->
+            <div class="empty-state" id="empty-state" style="display: none;">
+                <div class="empty-icon">📭</div>
+                <h2 class="empty-title">Tidak ada order</h2>
+                <p class="empty-desc">Semua order telah ditangani</p>
+            </div>
+            
+            <!-- Orders List -->
+            <div class="orders-list" id="orders-list">
+                <!-- Order 1: New Order -->
+                <div class="order-card priority" data-order="new" data-id="PRINT-2024-00125">
+                    <div class="order-header">
+                        <div class="order-info">
+                            <div class="order-id">ORDER #PRINT-2024-00125</div>
+                            <div class="order-time">14 Jan 2024, 09:30 • Baru 30 menit lalu</div>
+                            <div class="order-customer">👤 Budi Santoso • 0812-3456-7890</div>
+                        </div>
+                        <div class="order-status status-new">Baru</div>
+                    </div>
+                    
+                    <div class="order-items">
+                        <div class="order-item">
+                            <div class="item-image">🖨️</div>
+                            <div class="item-info">
+                                <div class="item-name">Cetak Foto 4R</div>
+                                <div class="item-details">Portrait, Modern, Kertas Glossy</div>
+                                <div class="item-quantity">15 pcs</div>
+                            </div>
+                        </div>
+                        <div class="order-item">
+                            <div class="item-image">💼</div>
+                            <div class="item-info">
+                                <div class="item-name">Kartu Nama</div>
+                                <div class="item-details">Art Paper 260gsm, Laminasi Doff</div>
+                                <div class="item-quantity">100 pcs</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-footer">
+                        <div class="order-total">Rp 137.500</div>
+                        <div class="order-actions">
+                            <button class="action-btn" onclick="viewOrder('PRINT-2024-00125')">Detail</button>
+                            <button class="action-btn primary" onclick="processOrder('PRINT-2024-00125')">Proses</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order 2: Processing -->
+                <div class="order-card" data-order="processing" data-id="PRINT-2024-00124">
+                    <div class="order-header">
+                        <div class="order-info">
+                            <div class="order-id">ORDER #PRINT-2024-00124</div>
+                            <div class="order-time">13 Jan 2024, 14:15</div>
+                            <div class="order-customer">👤 Siti Aminah • 0813-9876-5432</div>
+                        </div>
+                        <div class="order-status status-processing">Diproses</div>
+                    </div>
+                    
+                    <div class="order-items">
+                        <div class="order-item">
+                            <div class="item-image">📰</div>
+                            <div class="item-info">
+                                <div class="item-name">Brosur A4</div>
+                                <div class="item-details">Full Color, 150gsm, Lipat 3</div>
+                                <div class="item-quantity">300 pcs</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-footer">
+                        <div class="order-total">Rp 450.000</div>
+                        <div class="order-actions">
+                            <button class="action-btn" onclick="viewOrder('PRINT-2024-00124')">Detail</button>
+                            <button class="action-btn primary" onclick="updateStatus('PRINT-2024-00124', 'ready')">Siap</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order 3: Urgent -->
+                <div class="order-card urgent" data-order="processing" data-id="PRINT-2024-00123">
+                    <div class="order-header">
+                        <div class="order-info">
+                            <div class="order-id">ORDER #PRINT-2024-00123 • ⚡ URGENT</div>
+                            <div class="order-time">12 Jan 2024, 11:45 • Deadline: 15 Jan</div>
+                            <div class="order-customer">👤 PT. Maju Jaya • 021-1234567</div>
+                        </div>
+                        <div class="order-status status-processing">Diproses</div>
+                    </div>
+                    
+                    <div class="order-items">
+                        <div class="order-item">
+                            <div class="item-image">🚩</div>
+                            <div class="item-info">
+                                <div class="item-name">Spanduk Vinyl 3x1m</div>
+                                <div class="item-details">Full Color, Mata Ayat, Tiang</div>
+                                <div class="item-quantity">2 pcs</div>
+                            </div>
+                        </div>
+                        <div class="order-item">
+                            <div class="item-image">🏷️</div>
+                            <div class="item-info">
+                                <div class="item-name">Stiker Logo</div>
+                                <div class="item-details">Vinyl, 15x15cm</div>
+                                <div class="item-quantity">50 pcs</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-footer">
+                        <div class="order-total">Rp 680.000</div>
+                        <div class="order-actions">
+                            <button class="action-btn" onclick="viewOrder('PRINT-2024-00123')">Detail</button>
+                            <button class="action-btn primary" onclick="updateStatus('PRINT-2024-00123', 'ready')">Siap</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order 4: Ready for Pickup -->
+                <div class="order-card" data-order="ready" data-id="PRINT-2024-00122">
+                    <div class="order-header">
+                        <div class="order-info">
+                            <div class="order-id">ORDER #PRINT-2024-00122</div>
+                            <div class="order-time">11 Jan 2024, 16:20</div>
+                            <div class="order-customer">👤 Ahmad Fauzi • 0815-1122-3344</div>
+                        </div>
+                        <div class="order-status status-ready">Siap Diambil</div>
+                    </div>
+                    
+                    <div class="order-items">
+                        <div class="order-item">
+                            <div class="item-image">🖼️</div>
+                            <div class="item-info">
+                                <div class="item-name">Cetak Foto 8R</div>
+                                <div class="item-details">Landscape, Premium, Frame Kayu</div>
+                                <div class="item-quantity">3 pcs</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-footer">
+                        <div class="order-total">Rp 195.000</div>
+                        <div class="order-actions">
+                            <button class="action-btn" onclick="viewOrder('PRINT-2024-00122')">Detail</button>
+                            <button class="action-btn primary" onclick="updateStatus('PRINT-2024-00122', 'delivered')">Kirim</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Order 5: Delivered -->
+                <div class="order-card" data-order="delivered" data-id="PRINT-2024-00121">
+                    <div class="order-header">
+                        <div class="order-info">
+                            <div class="order-id">ORDER #PRINT-2024-00121</div>
+                            <div class="order-time">10 Jan 2024, 09:15 • Selesai</div>
+                            <div class="order-customer">👤 Maria Wijaya • 0818-9988-7766</div>
+                        </div>
+                        <div class="order-status status-delivered">Terkirim</div>
+                    </div>
+                    
+                    <div class="order-items">
+                        <div class="order-item">
+                            <div class="item-image">💼</div>
+                            <div class="item-info">
+                                <div class="item-name">Kartu Nama Executive</div>
+                                <div class="item-details">Plastik PVC, Spot UV</div>
+                                <div class="item-quantity">200 pcs</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-footer">
+                        <div class="order-total">Rp 350.000</div>
+                        <div class="order-actions">
+                            <button class="action-btn" onclick="viewOrder('PRINT-2024-00121')">Detail</button>
+                            <button class="action-btn" onclick="printInvoice('PRINT-2024-00121')">Invoice</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Order Detail Modal -->
+        <div class="modal-overlay" id="order-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title">Detail Order</h2>
+                    <div class="close-modal" id="close-modal">×</div>
+                </div>
+                
+                <div class="modal-body">
+                    <!-- Order Info -->
+                    <div class="modal-section">
+                        <h3 class="section-title">
+                            <span class="section-icon">📋</span>
+                            Informasi Order
+                        </h3>
+                        
+                        <div class="order-detail-item">
+                            <div class="detail-label">Order ID</div>
+                            <div class="detail-value" id="modal-order-id">-</div>
+                        </div>
+                        <div class="order-detail-item">
+                            <div class="detail-label">Tanggal</div>
+                            <div class="detail-value" id="modal-order-date">-</div>
+                        </div>
+                        <div class="order-detail-item">
+                            <div class="detail-label">Status</div>
+                            <div class="detail-value">
+                                <span class="order-status status-new" id="modal-order-status">Baru</span>
+                            </div>
+                        </div>
+                        <div class="order-detail-item">
+                            <div class="detail-label">Metode Bayar</div>
+                            <div class="detail-value" id="modal-payment-method">-</div>
+                        </div>
+                        <div class="order-detail-item">
+                            <div class="detail-label">Total</div>
+                            <div class="detail-value" id="modal-order-total">-</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Customer Info -->
+                    <div class="modal-section">
+                        <h3 class="section-title">
+                            <span class="section-icon">👤</span>
+                            Data Pelanggan
+                        </h3>
+                        
+                        <div class="order-detail-item">
+                            <div class="detail-label">Nama</div>
+                            <div class="detail-value" id="modal-customer-name">-</div>
+                        </div>
+                        <div class="order-detail-item">
+                            <div class="detail-label">Telepon</div>
+                            <div class="detail-value" id="modal-customer-phone">-</div>
+                        </div>
+                        <div class="order-detail-item">
+                            <div class="detail-label">Email</div>
+                            <div class="detail-value" id="modal-customer-email">-</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Order Items -->
+                    <div class="modal-section">
+                        <h3 class="section-title">
+                            <span class="section-icon">🛒</span>
+                            Items Order
+                        </h3>
+                        <div id="modal-order-items">
+                            <!-- Items will be added dynamically -->
+                        </div>
+                    </div>
+                    
+                    <!-- Delivery Info -->
+                    <div class="modal-section">
+                        <h3 class="section-title">
+                            <span class="section-icon">🚚</span>
+                            Pengiriman
+                        </h3>
+                        
+                        <div class="order-detail-item">
+                            <div class="detail-label">Metode</div>
+                            <div class="detail-value" id="modal-delivery-method">-</div>
+                        </div>
+                        <div class="order-detail-item">
+                            <div class="detail-label">Alamat</div>
+                            <div class="detail-value" id="modal-delivery-address">-</div>
+                        </div>
+                        <div class="order-detail-item">
+                            <div class="detail-label">Estimasi</div>
+                            <div class="detail-value" id="modal-delivery-estimate">-</div>
+                        </div>
+                        <div class="order-detail-item">
+                            <div class="detail-label">Resi</div>
+                            <div class="detail-value" id="modal-tracking-number">-</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Status Update -->
+                    <div class="modal-section">
+                        <h3 class="section-title">
+                            <span class="section-icon">🔄</span>
+                            Update Status
+                        </h3>
+                        
+                        <div class="status-update">
+                            <div>Status saat ini: <strong id="current-status">Baru</strong></div>
+                            <div class="status-options" id="status-options">
+                                <div class="status-option" data-status="processing">Diproses</div>
+                                <div class="status-option" data-status="ready">Siap</div>
+                                <div class="status-option" data-status="shipped">Dikirim</div>
+                                <div class="status-option" data-status="delivered">Terkirim</div>
+                                <div class="status-option" data-status="cancelled">Batal</div>
+                            </div>
+                            
+                            <div class="notes-section">
+                                <div>Catatan Internal (opsional):</div>
+                                <textarea class="notes-textarea" id="admin-notes" placeholder="Tambahkan catatan untuk tim..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button class="modal-btn modal-cancel" id="cancel-modal">Tutup</button>
+                    <button class="modal-btn modal-save" id="save-status">Simpan Perubahan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Orders data
+        const ordersData = {
+            'PRINT-2024-00125': {
+                id: 'PRINT-2024-00125',
+                date: '14 Jan 2024, 09:30',
+                status: 'new',
+                customer: {
+                    name: 'Budi Santoso',
+                    phone: '0812-3456-7890',
+                    email: 'budi.santoso@email.com'
+                },
+                items: [
+                    { name: 'Cetak Foto 4R', details: 'Portrait, Modern, Kertas Glossy', qty: 15, price: 75000 },
+                    { name: 'Kartu Nama', details: 'Art Paper 260gsm, Laminasi Doff', qty: 100, price: 62500 }
+                ],
+                total: 137500,
+                payment: 'QRIS',
+                delivery: {
+                    method: 'Ambil di Toko',
+                    address: 'Jl. Percetakan No. 123, Jakarta',
+                    estimate: '15 Jan 2024',
+                    tracking: '-'
+                },
+                notes: 'Pelanggan minta dikirim WA saat sudah ready'
+            },
+            'PRINT-2024-00124': {
+                id: 'PRINT-2024-00124',
+                date: '13 Jan 2024, 14:15',
+                status: 'processing',
+                customer: {
+                    name: 'Siti Aminah',
+                    phone: '0813-9876-5432',
+                    email: 'siti.aminah@email.com'
+                },
+                items: [
+                    { name: 'Brosur A4', details: 'Full Color, 150gsm, Lipat 3', qty: 300, price: 450000 }
+                ],
+                total: 450000,
+                payment: 'Transfer BRI',
+                delivery: {
+                    method: 'GoSend',
+                    address: 'Apartemen Taman Anggrek, Lt. 8 No. 12',
+                    estimate: '16 Jan 2024',
+                    tracking: 'GS-7890123456'
+                },
+                notes: 'File sudah dicek, siap dicetak'
+            }
+        };
+        
+        // DOM Elements
+        const orderModal = document.getElementById('order-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        const cancelModalBtn = document.getElementById('cancel-modal');
+        const saveStatusBtn = document.getElementById('save-status');
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+        const quickFilters = document.querySelectorAll('.quick-filter');
+        const orderCards = document.querySelectorAll('.order-card');
+        const emptyState = document.getElementById('empty-state');
+        const ordersList = document.getElementById('orders-list');
+        const adminTabs = document.querySelectorAll('.admin-tab');
+        
+        // Admin tabs
+        adminTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                adminTabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const tabText = this.textContent;
+                if (tabText !== 'Order') {
+                    alert(`Navigasi ke: ${tabText}`);
+                    // In real app: load different admin section
+                }
+            });
+        });
+        
+        // Quick filters
+        quickFilters.forEach(filter => {
+            filter.addEventListener('click', function() {
+                // Remove active class from all filters
+                quickFilters.forEach(f => f.classList.remove('active'));
+                // Add active class to clicked filter
+                this.classList.add('active');
+                
+                const filterType = this.dataset.filter;
+                filterOrders(filterType);
+            });
+        });
+        
+        // Filter orders
+        function filterOrders(filterType) {
+            let visibleCount = 0;
+            
+            orderCards.forEach(card => {
+                const orderStatus = card.dataset.order;
+                const orderId = card.dataset.id.toLowerCase();
+                const isUrgent = card.classList.contains('urgent');
+                const isPriority = card.classList.contains('priority');
+                
+                let shouldShow = false;
+                
+                switch(filterType) {
+                    case 'all':
+                        shouldShow = true;
+                        break;
+                    case 'new':
+                        shouldShow = orderStatus === 'new';
+                        break;
+                    case 'pending':
+                        shouldShow = ['new', 'pending'].includes(orderStatus);
+                        break;
+                    case 'processing':
+                        shouldShow = orderStatus === 'processing';
+                        break;
+                    case 'ready':
+                        shouldShow = orderStatus === 'ready';
+                        break;
+                    case 'urgent':
+                        shouldShow = isUrgent || isPriority;
+                        break;
+                    case 'today':
+                        // Simulate today's orders
+                        shouldShow = ['PRINT-2024-00125', 'PRINT-2024-00124'].includes(card.dataset.id);
+                        break;
+                    default:
+                        shouldShow = true;
+                }
+                
+                if (shouldShow) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Show/hide empty state
+            if (visibleCount === 0) {
+                ordersList.style.display = 'none';
+                emptyState.style.display = 'block';
+            } else {
+                ordersList.style.display = 'flex';
+                emptyState.style.display = 'none';
+            }
+        }
+        
+        // Search functionality
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+        
+        function performSearch() {
+            const searchTerm = searchInput.value.trim().toLowerCase();
+            
+            if (!searchTerm) {
+                // Reset to current filter
+                const activeFilter = document.querySelector('.quick-filter.active').dataset.filter;
+                filterOrders(activeFilter);
+                return;
+            }
+            
+            let visibleCount = 0;
+            
+            orderCards.forEach(card => {
+                const cardText = card.textContent.toLowerCase();
+                const orderId = card.dataset.id.toLowerCase();
+                
+                if (cardText.includes(searchTerm) || orderId.includes(searchTerm)) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Show/hide empty state
+            if (visibleCount === 0) {
+                ordersList.style.display = 'none';
+                emptyState.style.display = 'block';
+                emptyState.querySelector('.empty-title').textContent = 'Order tidak ditemukan';
+                emptyState.querySelector('.empty-desc').textContent = `Tidak ada order dengan kata kunci "${searchTerm}"`;
+            } else {
+                ordersList.style.display = 'flex';
+                emptyState.style.display = 'none';
+            }
+        }
+        
+        // View order details
+        function viewOrder(orderId) {
+            // Get order data
+            const order = ordersData[orderId] || getDefaultOrderData(orderId);
+            
+            // Populate modal
+            document.getElementById('modal-order-id').textContent = order.id;
+            document.getElementById('modal-order-date').textContent = order.date;
+            document.getElementById('modal-order-total').textContent = `Rp ${order.total.toLocaleString()}`;
+            document.getElementById('modal-payment-method').textContent = order.payment;
+            document.getElementById('modal-customer-name').textContent = order.customer.name;
+            document.getElementById('modal-customer-phone').textContent = order.customer.phone;
+            document.getElementById('modal-customer-email').textContent = order.customer.email;
+            document.getElementById('modal-delivery-method').textContent = order.delivery.method;
+            document.getElementById('modal-delivery-address').textContent = order.delivery.address;
+            document.getElementById('modal-delivery-estimate').textContent = order.delivery.estimate;
+            document.getElementById('modal-tracking-number').textContent = order.delivery.tracking;
+            document.getElementById('current-status').textContent = getStatusText(order.status);
+            document.getElementById('admin-notes').value = order.notes || '';
+            
+            // Update status badge
+            const statusBadge = document.getElementById('modal-order-status');
+            statusBadge.className = `order-status status-${order.status}`;
+            statusBadge.textContent = getStatusText(order.status);
+            
+            // Populate order items
+            const itemsContainer = document.getElementById('modal-order-items');
+            itemsContainer.innerHTML = '';
+            
+            order.items.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'order-item';
+                itemElement.innerHTML = `
+                    <div class="item-image">${getItemIcon(item.name)}</div>
+                    <div class="item-info">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-details">${item.details}</div>
+                        <div class="item-quantity">${item.qty} pcs • Rp ${(item.price || 0).toLocaleString()}</div>
+                    </div>
+                `;
+                itemsContainer.appendChild(itemElement);
+            });
+            
+            // Set current order ID for status update
+            document.getElementById('order-modal').dataset.currentOrder = orderId;
+            
+            // Open modal
+            orderModal.style.display = 'flex';
+        }
+        
+        // Get default order data (for demo)
+        function getDefaultOrderData(orderId) {
+            return {
+                id: orderId,
+                date: '10 Jan 2024, 09:00',
+                status: 'processing',
+                customer: {
+                    name: 'Pelanggan',
+                    phone: '0812-3456-7890',
+                    email: 'customer@email.com'
+                },
+                items: [
+                    { name: 'Produk', details: 'Detail produk', qty: 1, price: 100000 }
+                ],
+                total: 100000,
+                payment: 'Transfer',
+                delivery: {
+                    method: 'Pengiriman Standar',
+                    address: 'Alamat pengiriman',
+                    estimate: '2-3 hari',
+                    tracking: '-'
+                },
+                notes: ''
+            };
+        }
+        
+        // Get status text
+        function getStatusText(status) {
+            const statusMap = {
+                'new': 'Baru',
+                'pending': 'Menunggu',
+                'processing': 'Diproses',
+                'ready': 'Siap',
+                'shipped': 'Dikirim',
+                'delivered': 'Terkirim',
+                'cancelled': 'Batal'
+            };
+            return statusMap[status] || status;
+        }
+        
+        // Get item icon
+        function getItemIcon(itemName) {
+            if (itemName.includes('Foto')) return '🖼️';
+            if (itemName.includes('Kartu')) return '💼';
+            if (itemName.includes('Spanduk')) return '🚩';
+            if (itemName.includes('Stiker')) return '🏷️';
+            if (itemName.includes('Brosur')) return '📰';
+            return '🛒';
+        }
+        
+        // Close modal
+        function closeOrderModal() {
+            orderModal.style.display = 'none';
+            document.getElementById('admin-notes').value = '';
+            
+            // Reset status options
+            document.querySelectorAll('.status-option').forEach(opt => {
+                opt.classList.remove('active');
+            });
+        }
+        
+        closeModalBtn.addEventListener('click', closeOrderModal);
+        cancelModalBtn.addEventListener('click', closeOrderModal);
+        
+        // Close modal when clicking outside
+        orderModal.addEventListener('click', function(e) {
+            if (e.target === orderModal) {
+                closeOrderModal();
+            }
+        });
+        
+        // Status options selection
+        document.querySelectorAll('.status-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove active class from all options
+                document.querySelectorAll('.status-option').forEach(opt => {
+                    opt.classList.remove('active');
+                });
+                
+                // Add active class to clicked option
+                this.classList.add('active');
+            });
+        });
+        
+        // Save status update
+        saveStatusBtn.addEventListener('click', function() {
+            const orderId = orderModal.dataset.currentOrder;
+            const selectedStatus = document.querySelector('.status-option.active')?.dataset.status;
+            const adminNotes = document.getElementById('admin-notes').value;
+            
+            if (!selectedStatus) {
+                alert('Pilih status terlebih dahulu');
+                return;
+            }
+            
+            // Update order card
+            const orderCard = document.querySelector(`[data-id="${orderId}"]`);
+            if (orderCard) {
+                // Update status badge
+                const statusBadge = orderCard.querySelector('.order-status');
+                statusBadge.className = `order-status status-${selectedStatus}`;
+                statusBadge.textContent = getStatusText(selectedStatus);
+                
+                // Update data attribute
+                orderCard.dataset.order = selectedStatus;
+                
+                // Update actions based on new status
+                const actionsDiv = orderCard.querySelector('.order-actions');
+                if (selectedStatus === 'processing') {
+                    actionsDiv.innerHTML = `
+                        <button class="action-btn" onclick="viewOrder('${orderId}')">Detail</button>
+                        <button class="action-btn primary" onclick="updateStatus('${orderId}', 'ready')">Siap</button>
+                    `;
+                } else if (selectedStatus === 'ready') {
+                    actionsDiv.innerHTML = `
+                        <button class="action-btn" onclick="viewOrder('${orderId}')">Detail</button>
+                        <button class="action-btn primary" onclick="updateStatus('${orderId}', 'delivered')">Kirim</button>
+                    `;
+                } else if (selectedStatus === 'delivered') {
+                    actionsDiv.innerHTML = `
+                        <button class="action-btn" onclick="viewOrder('${orderId}')">Detail</button>
+                        <button class="action-btn" onclick="printInvoice('${orderId}')">Invoice</button>
+                    `;
+                }
+            }
+            
+            // Save notes to data
+            if (ordersData[orderId]) {
+                ordersData[orderId].notes = adminNotes;
+            }
+            
+            // Update stats
+            updateOrderStats();
+            
+            alert(`✅ Status order ${orderId} berhasil diubah menjadi "${getStatusText(selectedStatus)}"`);
+            closeOrderModal();
+        });
+        
+        // Process order (quick action)
+        function processOrder(orderId) {
+            if (confirm(`Proses order ${orderId}?\n\nOrder akan berstatus "Diproses".`)) {
+                updateStatus(orderId, 'processing');
+            }
+        }
+        
+        // Update status (quick action)
+        function updateStatus(orderId, newStatus) {
+            const orderCard = document.querySelector(`[data-id="${orderId}"]`);
+            if (orderCard) {
+                // Update status badge
+                const statusBadge = orderCard.querySelector('.order-status');
+                statusBadge.className = `order-status status-${newStatus}`;
+                statusBadge.textContent = getStatusText(newStatus);
+                
+                // Update data attribute
+                orderCard.dataset.order = newStatus;
+                
+                // Update actions
+                const actionsDiv = orderCard.querySelector('.order-actions');
+                if (newStatus === 'processing') {
+                    actionsDiv.innerHTML = `
+                        <button class="action-btn" onclick="viewOrder('${orderId}')">Detail</button>
+                        <button class="action-btn primary" onclick="updateStatus('${orderId}', 'ready')">Siap</button>
+                    `;
+                } else if (newStatus === 'ready') {
+                    actionsDiv.innerHTML = `
+                        <button class="action-btn" onclick="viewOrder('${orderId}')">Detail</button>
+                        <button class="action-btn primary" onclick="updateStatus('${orderId}', 'delivered')">Kirim</button>
+                    `;
+                }
+                
+                // Update stats
+                updateOrderStats();
+                
+                alert(`✅ Status order ${orderId} berhasil diubah menjadi "${getStatusText(newStatus)}"`);
+            }
+        }
+        
+        // Print invoice
+        function printInvoice(orderId) {
+            alert(`Mencetak invoice untuk order ${orderId}\n\nAnda akan diarahkan ke halaman invoice.`);
+            // In real app: window.open(`/invoice/${orderId}`, '_blank');
+        }
+        
+        // Update order statistics
+        function updateOrderStats() {
+            const pendingCards = document.querySelectorAll('[data-order="new"], [data-order="pending"]');
+            const todayCards = document.querySelectorAll('[data-id*="2024-00125"], [data-id*="2024-00124"]');
+            
+            document.getElementById('pending-count').textContent = pendingCards.length;
+            document.getElementById('today-count').textContent = todayCards.length;
+        }
+        
+        // Adjust layout
+        function adjustLayout() {
+            const container = document.querySelector('.mobile-container');
+            container.style.minHeight = window.innerHeight + 'px';
+        }
+        
+        window.addEventListener('resize', adjustLayout);
+        window.addEventListener('orientationchange', adjustLayout);
+        adjustLayout();
+        
+        // Initialize
+        updateOrderStats();
+    </script>
+</body>
+</html>

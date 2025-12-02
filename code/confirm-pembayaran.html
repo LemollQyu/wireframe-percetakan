@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Konfirmasi Pembayaran - PrintShop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+            background-color: #ffffff;
+            color: #000000;
+            -webkit-text-size-adjust: 100%;
+        }
+        
+        .mobile-container {
+            width: 100%;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* Header */
+        .confirm-header {
+            position: sticky;
+            top: 0;
+            background-color: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+        
+        .back-button {
+            font-size: 20px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            flex: 1;
+        }
+        
+        /* Main Content */
+        .confirm-content {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 0 15px 20px;
+        }
+        
+        /* Status & Info Box */
+        .status-box {
+            background-color: #f0f7ff;
+            border: 1px solid #cce0ff;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin: 15px 0 20px;
+        }
+        
+        .status-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        
+        .status-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #0066cc;
+        }
+        
+        .status-desc {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.4;
+        }
+        
+        /* Order Info */
+        .order-info {
+            background-color: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .info-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-icon {
+            font-size: 18px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .info-value {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .order-id {
+            font-weight: 600;
+            color: #0066cc;
+        }
+        
+        /* QR Code Section */
+        .qr-section {
+            background-color: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .qr-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .qr-code-container {
+            margin: 0 auto 20px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .qr-placeholder {
+            width: 200px;
+            height: 200px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            position: relative;
+        }
+        
+        .qr-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            flex-direction: column;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .qr-instruction {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        
+        .qr-action {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #f0f0f0;
+            border: 1px solid #333;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        /* Countdown Timer */
+        .timer-section {
+            background-color: #fff8e1;
+            border: 1px solid #ffd54f;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .timer-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .timer-display {
+            font-size: 28px;
+            font-weight: 700;
+            color: #f57c00;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .timer-note {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        /* Upload Bukti Pembayaran */
+        .upload-section {
+            background-color: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .upload-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .upload-icon {
+            font-size: 18px;
+        }
+        
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 30px 20px;
+            text-align: center;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+        }
+        
+        .upload-area:hover {
+            border-color: #888;
+            background-color: #f9f9f9;
+        }
+        
+        .upload-area-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        
+        .upload-area-text {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .upload-area-subtext {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .file-preview {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        
+        .file-icon {
+            font-size: 24px;
+            width: 50px;
+            height: 50px;
+            background-color: #f0f0f0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .file-info {
+            flex: 1;
+        }
+        
+        .file-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .file-size {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .file-remove {
+            font-size: 20px;
+            cursor: pointer;
+            color: #999;
+            flex-shrink: 0;
+        }
+        
+        .upload-requirements {
+            font-size: 12px;
+            color: #666;
+            margin-top: 15px;
+            line-height: 1.4;
+        }
+        
+        /* Instructions */
+        .instructions {
+            background-color: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .instructions-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .steps-list {
+            padding-left: 20px;
+            margin: 10px 0;
+        }
+        
+        .step-item {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        
+        /* Action Buttons */
+        .action-buttons {
+            position: sticky;
+            bottom: 0;
+            background-color: #fff;
+            border-top: 1px solid #e0e0e0;
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            border: 1px solid;
+        }
+        
+        .cancel-btn {
+            background-color: #f9f9f9;
+            border-color: #ccc;
+            color: #333;
+        }
+        
+        .confirm-btn {
+            background-color: #000;
+            border-color: #000;
+            color: #fff;
+        }
+        
+        .confirm-btn:disabled {
+            background-color: #ccc;
+            border-color: #ccc;
+            color: #999;
+            cursor: not-allowed;
+        }
+        
+        /* Responsive */
+        @media (max-width: 360px) {
+            .confirm-header {
+                padding: 12px;
+            }
+            
+            .qr-placeholder {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .upload-area {
+                padding: 20px 15px;
+            }
+            
+            .upload-area-icon {
+                font-size: 32px;
+            }
+            
+            .action-buttons {
+                padding: 12px;
+            }
+            
+            .action-btn {
+                padding: 14px;
+                font-size: 15px;
+            }
+        }
+        
+        @media (max-height: 600px) {
+            .status-box {
+                margin: 10px 0 15px;
+                padding: 15px;
+            }
+            
+            .qr-section {
+                padding: 15px;
+            }
+            
+            .upload-section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- Header -->
+        <header class="confirm-header">
+            <div class="back-button" id="back-btn">←</div>
+            <div class="header-title">Konfirmasi Pembayaran</div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="confirm-content">
+            <!-- Status Box -->
+            <section class="status-box">
+                <div class="status-icon">⏳</div>
+                <h1 class="status-title">Menunggu Pembayaran</h1>
+                <p class="status-desc">Selesaikan pembayaran sebelum waktu habis untuk melanjutkan proses order</p>
+            </section>
+            
+            <!-- Order Information -->
+            <section class="order-info">
+                <h2 class="info-title">
+                    <span class="info-icon">📋</span>
+                    Informasi Pesanan
+                </h2>
+                
+                <div class="info-row">
+                    <div class="info-label">Order ID</div>
+                    <div class="info-value order-id">PRINT-2024-00123</div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">Layanan</div>
+                    <div class="info-value">Cetak Foto (10 pcs)</div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">Metode Pembayaran</div>
+                    <div class="info-value">QRIS</div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">Total Pembayaran</div>
+                    <div class="info-value">Rp 77.500</div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-label">Status</div>
+                    <div class="info-value" style="color: #f57c00;">Menunggu Pembayaran</div>
+                </div>
+            </section>
+            
+            <!-- QR Code Section -->
+            <section class="qr-section">
+                <h2 class="qr-title">
+                    <span>📱</span>
+                    Scan QR Code
+                </h2>
+                
+                <div class="qr-code-container">
+                    <div class="qr-placeholder" id="qr-code">
+                        <div class="qr-overlay" id="qr-overlay" style="display: none;">
+                            <div style="font-size: 24px; margin-bottom: 10px;">✅</div>
+                            QR Code Tersalin
+                        </div>
+                        📱
+                    </div>
+                </div>
+                
+                <p class="qr-instruction">
+                    Gunakan aplikasi mobile banking, e-wallet, atau DANA untuk scan QR code di atas
+                </p>
+                
+                <div class="qr-action" id="copy-qr">Salin Kode QR</div>
+            </section>
+            
+            <!-- Countdown Timer -->
+            <section class="timer-section">
+                <div class="timer-title">Selesaikan pembayaran dalam:</div>
+                <div class="timer-display" id="timer">23:59:59</div>
+                <div class="timer-note">Setelah waktu habis, pesanan akan dibatalkan secara otomatis</div>
+            </section>
+            
+            <!-- Upload Bukti Pembayaran -->
+            <section class="upload-section">
+                <h2 class="upload-title">
+                    <span class="upload-icon">📤</span>
+                    Upload Bukti Pembayaran
+                </h2>
+                
+                <div class="upload-area" id="upload-area">
+                    <div class="upload-area-icon">📁</div>
+                    <div class="upload-area-text">Upload Bukti Transfer</div>
+                    <div class="upload-area-subtext">Format: JPG, PNG, PDF (Max. 5MB)</div>
+                </div>
+                
+                <!-- File Preview (hidden by default) -->
+                <div class="file-preview" id="file-preview" style="display: none;">
+                    <div class="file-icon" id="file-icon">🖼️</div>
+                    <div class="file-info">
+                        <div class="file-name" id="file-name">bukti_transfer.jpg</div>
+                        <div class="file-size" id="file-size">1.2 MB</div>
+                    </div>
+                    <div class="file-remove" id="remove-file">×</div>
+                </div>
+                
+                <div class="upload-requirements">
+                    Pastikan bukti transfer mencantumkan:<br>
+                    - Nomor Order: PRINT-2024-00123<br>
+                    - Jumlah: Rp 77.500<br>
+                    - Tanggal & waktu transfer
+                </div>
+            </section>
+            
+            <!-- Instructions -->
+            <section class="instructions">
+                <h3 class="instructions-title">
+                    <span>📝</span>
+                    Cara Pembayaran
+                </h3>
+                <div class="steps-list">
+                    <div class="step-item">1. Scan QR code menggunakan aplikasi pembayaran</div>
+                    <div class="step-item">2. Pastikan jumlah pembayaran Rp 77.500</div>
+                    <div class="step-item">3. Selesaikan pembayaran di aplikasi</div>
+                    <div class="step-item">4. Screenshot/simpan bukti pembayaran</div>
+                    <div class="step-item">5. Upload bukti pembayaran di form atas</div>
+                    <div class="step-item">6. Klik "Konfirmasi Pembayaran"</div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Action Buttons -->
+        <footer class="action-buttons">
+            <button class="action-btn cancel-btn" id="cancel-btn">Batalkan Pesanan</button>
+            <button class="action-btn confirm-btn" id="confirm-btn" disabled>Konfirmasi Pembayaran</button>
+        </footer>
+    </div>
+    
+    <script>
+        // Payment confirmation data
+        let paymentConfirmData = {
+            orderId: 'PRINT-2024-00123',
+            amount: 77500,
+            file: null,
+            timerSeconds: 23 * 3600 + 59 * 60 + 59 // 23:59:59
+        };
+        
+        // DOM Elements
+        const uploadArea = document.getElementById('upload-area');
+        const filePreview = document.getElementById('file-preview');
+        const fileIcon = document.getElementById('file-icon');
+        const fileName = document.getElementById('file-name');
+        const fileSize = document.getElementById('file-size');
+        const removeFileBtn = document.getElementById('remove-file');
+        const confirmBtn = document.getElementById('confirm-btn');
+        const qrCode = document.getElementById('qr-code');
+        const qrOverlay = document.getElementById('qr-overlay');
+        const timerDisplay = document.getElementById('timer');
+        const copyQrBtn = document.getElementById('copy-qr');
+        
+        // Countdown Timer
+        function updateTimer() {
+            const hours = Math.floor(paymentConfirmData.timerSeconds / 3600);
+            const minutes = Math.floor((paymentConfirmData.timerSeconds % 3600) / 60);
+            const seconds = paymentConfirmData.timerSeconds % 60;
+            
+            timerDisplay.textContent = 
+                `${hours.toString().padStart(2, '0')}:` +
+                `${minutes.toString().padStart(2, '0')}:` +
+                `${seconds.toString().padStart(2, '0')}`;
+            
+            // Change color when less than 5 minutes
+            if (paymentConfirmData.timerSeconds < 300) { // 5 minutes
+                timerDisplay.style.color = '#e74c3c';
+            } else if (paymentConfirmData.timerSeconds < 900) { // 15 minutes
+                timerDisplay.style.color = '#f39c12';
+            }
+            
+            if (paymentConfirmData.timerSeconds > 0) {
+                paymentConfirmData.timerSeconds--;
+            } else {
+                timerDisplay.textContent = "00:00:00";
+                timerDisplay.style.color = '#e74c3c';
+                alert('⏰ Waktu pembayaran telah habis! Pesanan akan dibatalkan.');
+                // In real app: auto-cancel order
+            }
+        }
+        
+        // File upload simulation
+        uploadArea.addEventListener('click', function() {
+            // Simulate file selection
+            if (!paymentConfirmData.file) {
+                // Set sample file data
+                paymentConfirmData.file = {
+                    name: 'bukti_transfer.jpg',
+                    size: '1.2 MB',
+                    type: 'image/jpeg'
+                };
+                
+                // Show file preview
+                fileIcon.textContent = '🖼️';
+                fileName.textContent = paymentConfirmData.file.name;
+                fileSize.textContent = paymentConfirmData.file.size;
+                filePreview.style.display = 'flex';
+                
+                // Enable confirm button
+                confirmBtn.disabled = false;
+                
+                alert('Bukti pembayaran berhasil diupload!');
+            }
+        });
+        
+        // Remove file
+        removeFileBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            paymentConfirmData.file = null;
+            filePreview.style.display = 'none';
+            confirmBtn.disabled = true;
+            alert('File dihapus');
+        });
+        
+        // Copy QR code (simulation)
+        copyQrBtn.addEventListener('click', function() {
+            // Simulate copying QR data
+            const qrData = '00020101021126610014ID.DANA.WWW01189360091100231234567890214ID.CO.QRIS.WWW0215ID102001234567890303UME51440014ID.CO.QRIS.WWW0205IDR5003030104A123';
+            
+            navigator.clipboard.writeText(qrData)
+                .then(() => {
+                    // Show success overlay
+                    qrOverlay.style.display = 'flex';
+                    copyQrBtn.textContent = '✅ Tersalin!';
+                    
+                    setTimeout(() => {
+                        qrOverlay.style.display = 'none';
+                        copyQrBtn.textContent = 'Salin Kode QR';
+                    }, 2000);
+                    
+                    alert('Kode QR berhasil disalin ke clipboard!');
+                })
+                .catch(err => {
+                    console.error('Gagal menyalin: ', err);
+                    alert('Gagal menyalin kode QR. Silakan screenshot QR code di atas.');
+                });
+        });
+        
+        // Back button
+        document.getElementById('back-btn').addEventListener('click', function() {
+            if (confirm('Kembali ke halaman sebelumnya?')) {
+                // In real app: go back to payment methods
+                // window.history.back();
+                alert('Kembali ke metode pembayaran');
+            }
+        });
+        
+        // Cancel button
+        document.getElementById('cancel-btn').addEventListener('click', function() {
+            if (confirm('Batalkan pesanan? Semua data pembayaran akan dihapus.')) {
+                // Reset form
+                paymentConfirmData.file = null;
+                filePreview.style.display = 'none';
+                confirmBtn.disabled = true;
+                
+                // In real app: cancel order API call
+                alert('✅ Pesanan berhasil dibatalkan!');
+                
+                setTimeout(() => {
+                    // In real app: redirect to homepage
+                    // window.location.href = '/';
+                    alert('Redirect ke beranda...');
+                }, 1000);
+            }
+        });
+        
+        // Confirm payment button
+        confirmBtn.addEventListener('click', function() {
+            if (confirmBtn.disabled) return;
+            
+            const confirmationMessage = `
+                KONFIRMASI PEMBAYARAN
+                
+                Order ID: ${paymentConfirmData.orderId}
+                Jumlah: Rp ${paymentConfirmData.amount.toLocaleString()}
+                Metode: QRIS
+                
+                Apakah Anda yakin sudah melakukan pembayaran?
+                Pastikan bukti pembayaran sudah benar.
+            `;
+            
+            if (confirm(confirmationMessage)) {
+                // Show processing
+                confirmBtn.textContent = 'Memproses...';
+                confirmBtn.disabled = true;
+                
+                // Simulate API call
+                setTimeout(() => {
+                    alert('✅ Konfirmasi pembayaran berhasil!\n\nPembayaran Anda sedang diverifikasi. Anda akan menerima notifikasi via email & WhatsApp dalam 1x24 jam.');
+                    
+                    // Update status
+                    document.querySelector('.status-icon').textContent = '✅';
+                    document.querySelector('.status-title').textContent = 'Pembayaran Dikonfirmasi';
+                    document.querySelector('.status-desc').textContent = 'Pembayaran sedang diverifikasi oleh sistem';
+                    document.querySelector('.status-box').style.backgroundColor = '#f0f8f0';
+                    document.querySelector('.status-box').style.borderColor = '#c8e6c9';
+                    
+                    // Update order status
+                    document.querySelector('.info-row:nth-child(5) .info-value').textContent = 'Sedang Diverifikasi';
+                    document.querySelector('.info-row:nth-child(5) .info-value').style.color = '#4caf50';
+                    
+                    // Update button
+                    confirmBtn.textContent = 'Menunggu Verifikasi';
+                    confirmBtn.style.backgroundColor = '#4caf50';
+                    confirmBtn.style.borderColor = '#4caf50';
+                    
+                    // In real app: redirect to order tracking page
+                    setTimeout(() => {
+                        alert('Redirect ke halaman status pesanan...');
+                        // window.location.href = `/order/${paymentConfirmData.orderId}`;
+                    }, 2000);
+                    
+                }, 2000);
+            }
+        });
+        
+        // Adjust layout
+        function adjustLayout() {
+            const container = document.querySelector('.mobile-container');
+            container.style.minHeight = window.innerHeight + 'px';
+        }
+        
+        // Initialize
+        window.addEventListener('resize', adjustLayout);
+        window.addEventListener('orientationchange', adjustLayout);
+        adjustLayout();
+        
+        // Start timer
+        setInterval(updateTimer, 1000);
+        updateTimer();
+    </script>
+</body>
+</html>
